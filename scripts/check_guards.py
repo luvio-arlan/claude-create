@@ -40,7 +40,7 @@ def _stdlib_names() -> Set[str]:
     names = set(getattr(sys, "stdlib_module_names", ()))
     if not names:
         names = {
-            "__future__", "argparse", "ast", "concurrent", "ipaddress", "json", "locale", "math",
+            "__future__", "argparse", "ast", "concurrent", "hashlib", "ipaddress", "json", "locale", "math",
             "os", "pathlib", "platform", "re", "secrets", "shutil", "socket",
             "subprocess", "sys", "tempfile", "time", "typing", "unittest", "urllib",
         }

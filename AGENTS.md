@@ -9,6 +9,7 @@
   - `env_audit.py` — Read-only local proxy/TUN/IPv6/timezone/Claude Shield & banned-trace scanner (never reads secret values or Keychain `-w`).
   - `mobile_rules.py` — Anti-leak config generator for FlClash, Shadowrocket, Surge, Loon, Sing-box + Android/iOS checklist.
   - `readiness.py` — Deterministic 5-Pillar + Maintenance Red-Line scorer and OS-matched install blueprints.
+  - `shield_installer.py` — Trust-boundary checked, SHA-256 verified Claude Shield release resolver & one-click installer (macOS DMG / Windows Setup.exe).
 - `scripts/claude_doctor.py` — Thin CLI entrypoint over `doctor_lib`.
 - `mcp/server.py` — Thin stdio JSON-RPC 2.0 MCP server reusing `doctor_lib` verbatim (zero logic duplication).
 - `install.sh` + `distribution/hosts.json` + `.claude-plugin/` + `.codex-plugin/` — Universal 11-agent installer and plugin manifests.

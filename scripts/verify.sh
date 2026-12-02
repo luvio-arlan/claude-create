@@ -14,6 +14,7 @@ python3 -B -m py_compile \
   scripts/doctor_lib/env_audit.py \
   scripts/doctor_lib/mobile_rules.py \
   scripts/doctor_lib/readiness.py \
+  scripts/doctor_lib/shield_installer.py \
   mcp/server.py
 
 echo "[2/4] Shell syntax check (install.sh)..."

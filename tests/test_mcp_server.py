@@ -69,6 +69,7 @@ class McpServerAndCliTests(unittest.TestCase):
                 "claude_mobile_config",
                 "claude_readiness_audit",
                 "claude_install_blueprint",
+                "claude_install_shield",
             ],
         )
         readiness_payload = json.loads(lines[2]["result"]["content"][0]["text"])

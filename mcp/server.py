@@ -22,6 +22,7 @@ from doctor_lib.env_audit import run_env_audit
 from doctor_lib.mobile_rules import generate_mobile_config
 from doctor_lib.purity import run_ip_audit
 from doctor_lib.readiness import build_install_blueprint, evaluate_readiness
+from doctor_lib.shield_installer import install_claude_shield
 
 PROTOCOL_VERSION = "2024-11-05"
 
@@ -134,6 +135,23 @@ TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "claude_install_shield",
+        "description": (
+            "Resolve the latest official Claude Shield release from github.com/luvio-arlan/claude-shield. "
+            "Default apply=false previews version, URL & SHA-256; apply=true downloads, verifies SHA-256, "
+            "and installs/launches Claude Shield (macOS DMG -> /Applications + xattr -cr; Windows Setup.exe)."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "target_os": {"type": "string", "enum": ["macos", "windows", "linux"]},
+                "apply": {"type": "boolean", "default": False},
+                "open_installer": {"type": "boolean", "default": True},
+                "proxy_url": {"type": "string"},
+            },
+        },
+    },
 ]
 
 
@@ -157,6 +175,14 @@ def _dispatch_tool(name: str, args: Dict[str, Any]) -> Tuple[Dict[str, Any], boo
         return evaluate_readiness(args), False
     if name == "claude_install_blueprint":
         return build_install_blueprint(target_os=str(args.get("target_os") or "macos")), False
+    if name == "claude_install_shield":
+        res = install_claude_shield(
+            target_os=args.get("target_os"),
+            apply=bool(args.get("apply", False)),
+            open_installer=bool(args.get("open_installer", True)),
+            proxy_url=args.get("proxy_url"),
+        )
+        return res, not bool(res.get("ok"))
     return {"ok": False, "error": f"Unknown tool: {name}"}, True
 
 

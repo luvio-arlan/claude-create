@@ -26,6 +26,7 @@ from doctor_lib.env_audit import run_env_audit
 from doctor_lib.mobile_rules import generate_mobile_config
 from doctor_lib.purity import run_ip_audit
 from doctor_lib.readiness import build_install_blueprint, evaluate_readiness
+from doctor_lib.shield_installer import install_claude_shield
 
 
 def _print_markdown_ip(report: Dict[str, Any]) -> None:
@@ -155,6 +156,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_inst.add_argument("--os", dest="target_os", default="macos", help="macos | windows | linux")
     p_inst.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output")
 
+    p_shield = sub.add_parser("install-shield", help="Download, SHA-256 verify & install latest Claude Shield")
+    p_shield.add_argument("--os", dest="target_os", help="Override OS: macos | windows | linux")
+    p_shield.add_argument("--apply", action="store_true", help="Actually download, verify SHA-256, and install")
+    p_shield.add_argument("--no-open", action="store_true", help="Download & verify only without launching installer")
+    p_shield.add_argument("--dest", dest="dest_dir", help="Download directory (default: ~/Downloads)")
+    p_shield.add_argument("--proxy", dest="proxy_url", help="Optional HTTP proxy URL")
+    p_shield.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output")
+
     args = parser.parse_args(argv)
 
     if args.cmd == "ip-audit":
@@ -223,6 +232,17 @@ def main(argv: Optional[List[str]] = None) -> int:
         res = build_install_blueprint(target_os=args.target_os)
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
+
+    if args.cmd == "install-shield":
+        res = install_claude_shield(
+            target_os=args.target_os,
+            apply=args.apply,
+            open_installer=not args.no_open,
+            dest_dir=args.dest_dir,
+            proxy_url=args.proxy_url,
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("ok") else 1
 
     return 2
 
