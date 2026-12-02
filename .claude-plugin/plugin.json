@@ -1,0 +1,19 @@
+{
+  "name": "claude-create",
+  "version": "1.0.0",
+  "description": "中国大陆 Claude 订阅工程师与全链路防封专家（通用 Agent Skill + 零依赖 CLI & stdio MCP Server）。",
+  "author": {
+    "name": "luvio-arlan",
+    "url": "https://github.com/luvio-arlan/claude-create"
+  },
+  "license": "MIT",
+  "skills": [
+    "."
+  ],
+  "mcpServers": {
+    "claude-create": {
+      "command": "python3",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/server.py"]
+    }
+  }
+}

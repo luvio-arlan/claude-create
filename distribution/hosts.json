@@ -1,0 +1,26 @@
+{
+  "name": "claude-create",
+  "version": "1.0.0",
+  "author": "luvio-arlan",
+  "repository": "https://github.com/luvio-arlan/claude-create",
+  "license": "MIT",
+  "description": "中国大陆 Claude 订阅工程师与全链路防封专家：Universal Agent Skill + 零依赖 CLI & stdio MCP Server（五维评估、4 源 IP/DNS/IPv6 体检、Google Pay 支付指南、手机防泄露、无缝衔接 native-isp-vps 与 Claude Shield）。",
+  "skills": [
+    "."
+  ],
+  "mcpServers": {
+    "claude-create": {
+      "command": "python3",
+      "args": ["mcp/server.py"]
+    }
+  },
+  "hosts": {
+    "claude": {
+      "marketplace": ".claude-plugin/marketplace.json",
+      "plugin": ".claude-plugin/plugin.json"
+    },
+    "codex": {
+      "plugin": ".codex-plugin/plugin.json"
+    }
+  }
+}

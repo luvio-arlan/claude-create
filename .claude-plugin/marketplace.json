@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "claude-create",
+  "description": "中国大陆 Claude 订阅工程师与全链路防封专家（通用 Agent Skill + 零依赖 CLI & stdio MCP Server）。",
+  "owner": {
+    "name": "luvio-arlan",
+    "url": "https://github.com/luvio-arlan/claude-create"
+  },
+  "plugins": [
+    {
+      "name": "claude-create",
+      "description": "中国大陆 Claude 订阅工程师与全链路防封专家：五维体检、4 源 IP/DNS/IPv6 实测、Google Pay 支付避坑、手机防泄露与自建 VPS / Claude Shield 协同。",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

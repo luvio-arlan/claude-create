@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.pytest_cache/
+.venv/
+*.bak
+*.log
+.env
+.env.*
+secrets.json
