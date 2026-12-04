@@ -76,7 +76,7 @@ def evaluate_readiness(profile: Dict[str, Any]) -> Dict[str, Any]:
             "account",
             "good",
             f"合规海外加密邮箱（{email_type}）",
-            "无干净 Gmail/Outlook 老号时优选 Proton / Tuta：自带拦截邮件追踪像素（Sendgrid / mail.anthropic.com），注册时须在隔离窗口手填邮箱并右键复制恢复验证链。",
+            "无干净 Gmail/Outlook 老号时优选 Proton / Tuta：自带拦截邮件追踪像素（Sendgrid / mail.anthropic.com），注册时须在 Aegis（或备选独立指纹窗口）手填邮箱并右键复制恢复验证链。",
             0,
             ref="references/01-account-and-identity.md",
         )
@@ -157,7 +157,7 @@ def evaluate_readiness(profile: Dict[str, Any]) -> Dict[str, Any]:
             35,
             cap_to=30,
             ref="references/02-payment-google-pay.md",
-            action="立即放弃代充与野鸡虚拟卡，改用「美区/外区 Google Pay（Google Play 内购）+ 本人海外实体银行卡」",
+            action="立即放弃代充与野鸡虚拟卡；有海外实体卡首选 Google Pay（Google Play 内购，安卓必拔 +86 SIM），无海外卡首选美区 App Store + 正规礼品卡",
         )
     elif payment in ("cn_card", "unionpay"):
         add(
@@ -168,7 +168,7 @@ def evaluate_readiness(profile: Dict[str, Any]) -> Dict[str, Any]:
             28,
             cap_to=40,
             ref="references/02-payment-google-pay.md",
-            action="切勿在网页端连点直刷大陆卡；推荐办理合规海外实体卡（港卡/OCBC/Wise 实体卡等）并走 Google Pay 支付",
+            action="切勿在网页端连点直刷大陆卡；有海外实体卡走 Google Pay，无海外卡直接走美区 App Store + 支付宝 Pockyshop/SEAGM 正规礼品卡",
         )
     elif payment in ("vcc", "virtual_card"):
         add(
@@ -178,7 +178,7 @@ def evaluate_readiness(profile: Dict[str, Any]) -> Dict[str, Any]:
             "多数虚拟卡段已被 Stripe 重点风控；若暂无实体卡，尽量经 Google Pay / Apple IAP 中转并保持账单州一致。",
             15,
             ref="references/02-payment-google-pay.md",
-            action="条件允许优先升级为「海外实体银行卡 + Google Pay + 美国免税州（OR/DE）账单地址」",
+            action="优先升级为应用商店内购：有海外实体卡走 Google Pay，无海外卡走美区 App Store + 正规礼品卡（均填美国免税州 OR/DE 账单）",
         )
     elif payment in ("apple_iap", "apple_iap_giftcard"):
         add(
@@ -210,7 +210,7 @@ def evaluate_readiness(profile: Dict[str, Any]) -> Dict[str, Any]:
             35,
             cap_to=30,
             ref="references/03-network-and-vps.md",
-            action="立刻停用共享机场登录 Claude，通过 澄径 Clearpath（https://github.com/luvio-arlan/clearpath）自建独享美西原生双 ISP VPS",
+            action="立刻停用共享机场登录 Claude，按 澄径 Clearpath（https://github.com/luvio-arlan/clearpath）部署美西双 ISP（路线 A 单机或路线 B 解耦分流）",
         )
     elif ip_type in ("cheap_hk", "hk_apac_small"):
         add(
@@ -221,7 +221,7 @@ def evaluate_readiness(profile: Dict[str, Any]) -> Dict[str, Any]:
             35,
             cap_to=25,
             ref="references/03-network-and-vps.md",
-            action="弃用廉价香港/亚太小机，回归「单台美西原生双 ISP（9929/CMIN2/CN2 GIA）+ 纯 TCP Reality Vision」打天下",
+            action="弃用廉价香港/亚太小机，按 澄径 Clearpath（https://github.com/luvio-arlan/clearpath）部署美西双 ISP（路线 A 单机或路线 B CN2 GIA 前置 + 双 ISP 落地）",
         )
     elif ip_type in ("broadcast_ip_direct", "broadcast"):
         add(
@@ -278,7 +278,7 @@ def evaluate_readiness(profile: Dict[str, Any]) -> Dict[str, Any]:
             "休眠唤醒裸连、Asia/Shanghai 时区、中文语言、原版图标误触、WebRTC/QUIC 旁路都会悄无声息暴露真实环境。",
             22,
             ref="references/04-work-environment.md",
-            action="三选一落地方案（首选：安装零损耗原生套件 Claude Shield https://github.com/luvio-arlan/claude-shield；亦可选本地虚拟机 Claude Cage 或海外 VPS Remote SSH 回传）",
+            action="从四条互斥隔离路线中单选一条（macOS/Windows 首选路线 A：Claude Shield v5.0 内置 Aegis，直接替代指纹浏览器 https://github.com/luvio-arlan/claude-shield ；Linux 或不装套件可选路线 B/C/D，切忌混搭叠加）",
         )
     elif work_env in ("fingerprint_browser", "adspower"):
         add(
@@ -323,7 +323,7 @@ def evaluate_readiness(profile: Dict[str, Any]) -> Dict[str, Any]:
             35,
             cap_to=30,
             ref="references/06-maintenance-and-redlines.md",
-            action="先执行 Claude Shield「空间净尘」（无损保鲜 CLAUDE.md/skills）并同步更换全新出口 IP、支付方式、手机号与注册邮箱",
+            action="先用非登录终端或 Claude Shield「空间净尘」（二次确认，无损保鲜 CLAUDE.md/skills，清钥匙串）并同步更换全新商店账号/邮箱/干净出口，新号严禁 claude --resume",
         )
     if profile.get("frequent_country_hopping"):
         add(
@@ -384,7 +384,7 @@ def build_install_blueprint(target_os: str = "macos") -> Dict[str, Any]:
         ]
     else:
         shield_steps = [
-            "Linux 桌面暂未提供 Claude Shield 原生安装包，推荐路线：① 代理客户端配「纯国内白名单直连 + GEOSITE,geolocation-!cn 前置 + 无 DIRECT 回落 + Fake-IP + 禁 IPv6」；② 隔离浏览器（修正无假噪音参数）或轻量沙盒（Claude Cage / Bubblewrap）锁定 TZ（或宿主机改 Asia/Taipei）与 en-US；③ 或使用海外干净双 ISP VPS + Remote SSH + tmux。",
+            "Linux 桌面暂未提供 Claude Shield 原生安装包，可单选备选路线：① 路线 B：代理客户端配「纯国内白名单直连 + GEOSITE,geolocation-!cn 前置 + 无 DIRECT 回落 + Fake-IP + 禁 IPv6」+ 指纹浏览器（关闭 Canvas/WebGL/Audio 假噪音）+ 系统改 Asia/Taipei 时区；② 路线 C：海外干净双 ISP VPS + Remote SSH + tmux；③ 路线 D：本地轻量沙盒/虚拟机（Claude Cage / Bubblewrap）。",
         ]
 
     return {

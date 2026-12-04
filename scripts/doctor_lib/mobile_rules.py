@@ -91,7 +91,7 @@ def _shadowrocket_snippet(proxy_group: str) -> str:
         "ipv6 = false",
         "bypass-system = true",
         "dns-server = https://1.1.1.1/dns-query, https://8.8.8.8/dns-query",
-        "fallback-dns-server = system",
+        "fallback-dns-server = 1.1.1.1, 8.8.8.8",
         "prefer-ipv6 = false",
         "",
         "[Rule]",
@@ -137,15 +137,17 @@ def _loon_snippet(proxy_group: str) -> str:
         "# Loon (iOS) 防 IPv6 / DNS 泄露配置片段",
         "[General]",
         "ipv6 = false",
-        "dns-server = system, 223.5.5.5, 119.29.29.29",
+        "dns-server = 223.5.5.5, 119.29.29.29",
         "doh-server = https://1.1.1.1/dns-query, https://8.8.8.8/dns-query",
         "",
         "[Rule]",
+        "AND,((PROTOCOL,UDP),(DEST-PORT,443)),REJECT",
     ]
     lines += [f"DOMAIN-SUFFIX,{d},{proxy_group}" for d in CLAUDE_DOMAINS]
     lines += [
         f"DOMAIN-KEYWORD,anthropic,{proxy_group}",
         f"DOMAIN-KEYWORD,claude,{proxy_group}",
+        "GEOIP,LAN,DIRECT,no-resolve",
         "GEOIP,CN,DIRECT,no-resolve",
         f"FINAL,{proxy_group}",
     ]

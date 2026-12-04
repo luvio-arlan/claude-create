@@ -116,6 +116,11 @@ class ReadinessAndMobileTests(unittest.TestCase):
         )
         self.assertIn("始终开启", res["configs"]["shadowrocket"])
         self.assertIn("睡眠时断开", res["configs"]["shadowrocket"])
+        self.assertNotIn("fallback-dns-server = system", res["configs"]["shadowrocket"])
+        self.assertNotIn("dns-server = system", res["configs"]["loon"])
+        # Sing-box config must remain valid JSON.
+        parsed_sb = json.loads(res["configs"]["singbox"])
+        self.assertEqual(parsed_sb["route"]["final"], "US_ISP")
         checklist_blob = json.dumps(res["mobile_checklist"], ensure_ascii=False)
         self.assertIn("始终开启", checklist_blob)
         self.assertIn("睡眠时断开", checklist_blob)

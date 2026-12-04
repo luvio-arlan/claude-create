@@ -90,7 +90,7 @@ npx skills add luvio-arlan/claude-create -g
 | **`claude_install_shield`** / `install-shield` | 解析 `luvio-arlan/claude-shield` 最新正式版与官方 `SHA256SUMS`；默认预览，加 `--apply`（`apply: true`）后自动下载、**强校验 SHA-256** 并安装启动 |
 | **`claude_mobile_config`** / `mobile-config` | 一键生成 **FlClash / Shadowrocket / Surge / Loon / Sing-box** 5 大手机客户端防漏规则（含 `claudemcpclient.com`、`xn--ngstr-lra8j.com` 与 `GEOSITE,geolocation-!cn` 前置）+ 全平台检查清单 |
 | **`claude_readiness_audit`** / `readiness` | 对 5 大支柱（支持 Gmail/Proton、Google Pay/美区 App Store、双 ISP/路线 B）与后期红线确定性打分，定位限制性短板 |
-| **`claude_install_blueprint`** / `install-guide` | 按 macOS / Windows / Linux 返回精准安装蓝图（含 Claude Shield v5.0 四端资产直链与三路线对比） |
+| **`claude_install_blueprint`** / `install-guide` | 按 macOS / Windows / Linux 返回精准安装蓝图（含 Claude Shield v5.0 四端资产直链与四条互斥隔离路线对比） |
 
 ---
 

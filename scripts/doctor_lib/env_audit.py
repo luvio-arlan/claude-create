@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .purity import COMMON_LOCAL_PROXIES
+from .purity_score import normalize_timezone
 
 CLI_IDENTITY_KEYS = (
     "userID",
@@ -218,8 +219,9 @@ def scan_banned_account_traces(home: Optional[Path] = None) -> Dict[str, Any]:
         "traces": traces,
         "shell_env_warnings": env_warnings,
         "preservable_assets_note": (
-            "换号净尘时请无损保留 ~/.claude/ 下的 CLAUDE.md、skills/、commands/、agents/，"
-            "推荐使用 Claude Shield 内置「空间净尘」一键事务清理。"
+            "仅在旧号被封准备换新号前才需要净尘（正常在用主力号切勿误清！）；"
+            "净尘时无损保留 ~/.claude/ 下的 CLAUDE.md、skills/、commands/、agents/，"
+            "推荐使用 Claude Shield 内置「空间净尘」（带二次确认）一键事务清理。"
         ),
     }
 
@@ -322,7 +324,7 @@ def run_env_audit(home: Optional[Path] = None) -> Dict[str, Any]:
                 "detail": "自动更新可能复活原版图标，误点会绕过代理参数；请在 Claude Shield 中重新隐藏原版应用。",
             }
         )
-    if tz_local.startswith("Asia/Shanghai") and not shield_installed:
+    if normalize_timezone(tz_local) == "Asia/Shanghai" and not shield_installed:
         findings.append(
             {
                 "severity": "warn",

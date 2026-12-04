@@ -1,6 +1,6 @@
 # 手机端专项防护 · Claude Shield v5.0 移动伴侣、防泄露规则与安卓/iOS 避坑
 
-> **AI Agent 速读导引（SSOT · 手机端防泄露原理、移动套件、4 大漏点与实测验真）**
+> **AI Agent 速读导引（SSOT · 手机端防泄露原理、移动套件、5 大漏点与实测验真）**
 > - **唯一职责**：讲清手机端 DNS/IPv6/SIM 卡/锁屏掉线暴露根因、**Claude Shield v5.0 手机伴侣（Android APK / iOS 17 IPA）** 能力、5 客户端规则生成、安卓 Google Play 卡顿修复与双渠道验收。
 > - **分工边界**：应用商店内购付款（Google Pay / 美区 App Store 礼品卡 / 72h 风控）见 [02-payment-google-pay.md](./02-payment-google-pay.md)。
 

@@ -2,11 +2,12 @@
 """claude-doctor: Zero-dependency CLI diagnostic engine for claude-create.
 
 Subcommands:
-  ip-audit       4-source Huber-IRLS IP purity + EDNS/ECS DNS leak + IPv6 leak + S-F verdict
-  env-audit      Read-only local proxy/TUN/IPv6/timezone/Claude Shield & banned-trace scanner
-  mobile-config  Generate anti-leak configs for Shadowrocket/FlClash/Surge/Loon/Sing-box
-  readiness      5-Pillar + Maintenance Red-Line readiness evaluator
-  install-guide  OS-matched installation blueprints for Claude Shield & Clearpath
+  ip-audit        4-source Huber-IRLS IP purity + EDNS/ECS DNS leak + IPv6 leak + S-F verdict
+  env-audit       Read-only local proxy/TUN/IPv6/Tailscale/timezone/Claude Shield & trace scanner
+  mobile-config   Generate anti-leak configs for FlClash/Shadowrocket/Surge/Loon/Sing-box
+  readiness       5-Pillar + Maintenance Red-Line readiness evaluator
+  install-guide   OS-matched installation blueprints for Claude Shield v5.0 & Clearpath
+  install-shield  SHA-256 verified Claude Shield release resolver & one-click installer
 """
 
 from __future__ import annotations
@@ -86,7 +87,10 @@ def _print_markdown_env(report: Dict[str, Any]) -> None:
         for f in report["findings"]:
             icon = "❌" if f["severity"] == "critical" else "⚠️"
             print(f"- {icon} **{f['title']}**: {f['detail']}")
-    print(f"\n### 旧号痕迹扫描（只读 · 共检出 {res['trace_count']} 项，Shell 变量告警 {len(res['shell_env_warnings'])} 项）")
+    print(
+        f"\n### 本机登录态与残留扫描（只读 · 检出 {res['trace_count']} 项，Shell 变量告警 {len(res['shell_env_warnings'])} 项；"
+        "正常在用主力号切勿误清，仅旧号被封换新前需净尘）"
+    )
     for t in res["traces"]:
         print(f"- `{t['path']}` ({t['surface']}): {t['detail']}")
     for w in res["shell_env_warnings"]:

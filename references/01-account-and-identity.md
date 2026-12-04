@@ -63,7 +63,7 @@
 - **流量漫游陷阱**：海外漫游卡开数据流量常动态回源至非目标国，**实体 SIM / eSIM 仅用于接收短信，全程上网严格走独享固定代理出口**。
 
 ### 2. Persona KYC（实名证件 + 活体核验）真相与理性分流
-Anthropic 针对部分付费套餐或触发异常信号的账号会弹出 `Verify your identity`（Persona KYC），社区已验证 3 条事实：
+Anthropic 针对部分付费套餐或触发异常信号的账号会弹出 `Verify your identity`（Persona KYC），按触发时机分为两种理性分流策略：
 
 | 触发时机 | 推荐应对策略 |
 | :--- | :--- |
@@ -75,6 +75,6 @@ Anthropic 针对部分付费套餐或触发异常信号的账号会弹出 `Verif
 ## 五、进入支付前的快速自查清单
 
 - [ ] 邮箱为 1 年+ 干净 Gmail / Outlook 老号（无跨区黑历史），或全新隔离注册的 Proton / Tuta
-- [ ] 全程在固定海外隔离浏览器通过手填 `Continue with email` 完成注册，无立即弹手机/KYC/on hold
+- [ ] 全程在 **Aegis**（或备选路线独立指纹浏览器）中通过手填 `Continue with email` 完成注册，无立即弹手机/KYC/on hold
 - [ ] 如需手机号验证，已备支持地区实体 SIM / 合规 eSIM（非 `+86`/`+852`/GV/接码号）
 - [ ] 绝不与陌生人共用账号，也不在被封旧容器里原地重注

@@ -129,4 +129,4 @@ python3 "<skill-dir>/scripts/claude_doctor.py" readiness \
 加载 [06-maintenance-and-redlines.md](./references/06-maintenance-and-redlines.md) 完成长期稳用验收：
 - **原生多号安全切换**：已装 Claude Shield 优先直接用**多账号身份空间**（每空间独立 Aegis 容器 + `CLAUDE_CONFIG_DIR` + 独立出口）；若需在单终端轻量轮换，用官方 `claude setup-token` 在各号 **Aegis**（或未装套件时的备选独立指纹窗口）签发长效 Token 写入 `~/.claude/settings.json`（备用放 JSON 顶层，补齐 `CLAUDE_CODE_SUBSCRIPTION_TYPE` / `CLAUDE_CODE_RATE_LIMIT_TIER` 修 1M 上下文报错，改完重开终端，查额度看对应窗口 `claude.ai/settings/usage`），**严禁 CLIProxyAPI / sub2api 本地反代池**。
 - **八大绝对红线**：禁 OAuth 接第三方反代/壳子、禁反蒸馏脚本卡点猛刷（~95% 收手）、禁主力号跑逆向工程/脱壳/渗透、禁拼车、禁登录中的 Claude Code 自改代理或自清、禁国内裸点追踪邮件、禁同 IP 原地清 Cookie 轮登多号、禁换新号后 `claude --resume`。
-- **封号后 4 步精确顺序**：**① 第 1 分钟停商店自动续费 → ② 原隔离环境提交 1 次去 AI 味英文申诉 → ③ 申诉被拒后再走 Google Play / Apple 自助与 Live Chat 人工复议退款 → ④ 用非登录终端或 Claude Shield「空间净尘」（无损保鲜 `CLAUDE.md`/`skills/`，清钥匙串）+ 换新邮箱/商店号/实测干净出口重开**。
+- **封号后 4 步精确顺序**：**① 第 1 分钟停商店自动续费 → ② 在原 Aegis 空间（或备选原指纹窗口）+ 原固定出口提交 1 次去 AI 味英文申诉 → ③ 申诉被拒后再走 Google Play / Apple 自助与 Live Chat 人工复议退款 → ④ 用非登录终端或 Claude Shield「空间净尘」（无损保鲜 `CLAUDE.md`/`skills/`，清钥匙串）+ 换新邮箱/商店号/实测干净出口重开**。

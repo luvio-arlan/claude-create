@@ -118,12 +118,19 @@ def check_version_and_links(errors: List[str]) -> None:
     if f'VERSION="{ver}"' not in install_text:
         errors.append(f"[VERSION_PARITY] install.sh VERSION != {ver}")
 
-    for doc in (ROOT / "SKILL.md", ROOT / "README.md"):
+    readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
+    if f"Agent%20Skill-v{ver}" not in readme_text:
+        errors.append(f"[VERSION_PARITY] README.md badge version != {ver}")
+
+    md_files = [ROOT / "SKILL.md", ROOT / "README.md"] + sorted((ROOT / "references").glob("*.md"))
+    for doc in md_files:
         content = doc.read_text(encoding="utf-8")
-        for m in re.finditer(r"\((\./references/[^)]+)\)", content):
-            target = (ROOT / m.group(1)).resolve()
+        if "github.com/luvio-arlan/native-isp-vps" in content:
+            errors.append(f"[STALE_REPO_URL] {doc.relative_to(ROOT)} still references old native-isp-vps repo URL")
+        for m in re.finditer(r"\]\((\./[^)#]+)", content):
+            target = (doc.parent / m.group(1)).resolve()
             if not target.is_file():
-                errors.append(f"[BROKEN_LINK] {doc.name} links to missing {m.group(1)}")
+                errors.append(f"[BROKEN_LINK] {doc.relative_to(ROOT)} links to missing {m.group(1)}")
 
 
 def main() -> int:
