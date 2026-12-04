@@ -1,84 +1,83 @@
-# Pillar 4 · 干净独享的网络与自建美西双 ISP VPS 终极避坑
+# Pillar 4 · 干净独享网络、Clearpath 路线 A/B 与 IP 科学养护
 
-> **核心结论**：约 60% 以上的 Claude 风控封号源于**脏 IP（共享机场 / 公共 VPN / 被滥用机房段）**、**跨国跳 IP** 以及 **DNS / IPv6 旁路泄露**。最佳解法不是花大价钱买不透明的「AI 专线机场」，而是 **1 台自己完全掌控的独享美西原生双 ISP VPS + 零泄露纯 TCP 协议**。
+> **AI Agent 速读导引（SSOT · 出口验真、自建 VPS 架构选型与 IP 养护）**
+> - **唯一职责**：4 源 IP 纯净度判读、澄径 Clearpath **路线 A（单机双 ISP）vs 路线 B（CN2 GIA 前置 + 双 ISP 落地 + 机房间 Hysteria 2 Brutal）** 架构选型、买机防坑与独享 IP 科学养护。
+> - **分工边界**：Clearpath 完整服务器自动化命令、12 大服务端血泪坑与 Xray/sing-box 脱敏配置模板以 [`luvio-arlan/clearpath`](https://github.com/luvio-arlan/clearpath) 为唯一权威标准；本机代理规则与防泄露见 [04-work-environment.md](./04-work-environment.md)。
 
 ---
 
-## 一、先测再买：如何判断当前 IP 到底干不干净？
+## 一、先测再买：4 源鲁棒融合验真（拒绝单站绿标误导）
 
-不要只看单个网站给的「低风险」绿标（单源极易失真或缓存滞后）。直接使用本仓库内置的零依赖工具跑一次 **4 源鲁棒融合体检**：
+约 60% 以上的封号源于**万人共享机场 / 被滥用低价池 / 跨国跳 IP / DNS 与 IPv6 旁路泄露**。无论是测当前节点，还是买 VPS / 静态 ISP 前验货测试 IP，一律先跑零依赖 4 源融合体检：
 
 ```bash
 python3 scripts/claude_doctor.py ip-audit
-# 或在买 VPS 前，提前验真商家给的测试段/候选 IP：
+# 买前提前验段/候选 IP：
 python3 scripts/claude_doctor.py ip-audit --ip <CANDIDATE_IP>
 ```
 
-### 1. 4 源风控与属性判读标准（与 Claude Shield 同源）
-
-- **4 源对称 Huber IRLS 加权融合**：`Scamalytics (34%)` + `ProxyCheck (30%)` + `IPQuery (21%)` + `IPPure (15%)`，自动抑制单源误报毛刺与陈旧零分；命中外部恶意黑名单或权威源 ≥75 分时强制触发高危下限。
-- **不仅看欺诈分，更要看 `ASN` 与 `Company/Org`**：
-  - **顶级干净形态**：`ASN` 与 `Company/Org` 均为纯基础运营商（如 `AS2914 NTT America, Inc.` 或真实住宅宽带 ISP），`hosting: false`、`proxy: false`、4 源融合分 `≤ 15`、无 DNS/IPv6 泄露 → **S 级（90–100）**。
-  - **常见伪装陷阱**：有的商家号称「美西双 ISP」，但实测 `Company/Org` 已经露出云商名字（如 `Awesomecloud Limited` 等转租云商），且 `38.x` 等热门 Cogent 段邻居污染重、网关欺诈分高达 50+——开机前/后务必实测 `ipinfo`、`ip-api` 与 `Scamalytics`。
+### 4 源判读与自动决策分流（与 Claude Shield 同源）
+- **4 源对称 Huber IRLS 加权融合**：`Scamalytics (34%)` + `ProxyCheck (30%)` + `IPQuery (21%)` + `IPPure (15%)`，自动抑制单源误报毛刺与陈旧零分；命中外部黑名单或权威源 `>= 75` 时强制触发高危下限。
+- **必看 `ASN` 与 `Company/Org`**：
+  - **顶级形态（S 级 90–100）**：`ASN` 与 `Company/Org` 均为基础运营商/双 ISP，`hosting: false`、`proxy: false`、融合分 `<= 15`、无 DNS/IPv6 泄露。
+  - **伪装陷阱**：标榜“美西双 ISP”或“零欺诈评分高级版”的二手静态代理，实测常露出转租云商/RIPE 广播段或邻段污染严重（欺诈分 50+、延迟 400ms+）——务必先**月付 1 颗实测，不达标在 24h / 500MB 红线内原路退款止损**。
 - **决策分流**：
-  - **S / A 级（≥ 78 且非机房/代理、无红线泄露）**：网络底子合格，直接进入 [04-work-environment.md](./04-work-environment.md) 安装 **Claude Shield**。
-  - **B / C / F 级，或命中机房/VPN/共享池/受限区**：**立刻自建独享美西原生双 ISP VPS**！
+  - **`S / A` 级（`>= 78` 且非机房/VPN/受限区、无红线泄露）** → 出口达标，直接进入 [04-work-environment.md](./04-work-environment.md) 部署 **Claude Shield v5.0**。
+  - **`B / C / F` 级或命中共享池 / 机房 / 广播 IP / 封禁区（CN/HK/MO 等）** → 接入 **澄径 Clearpath** 自建独享出口。
 
 ---
 
-## 二、无缝自建独享双 ISP VPS：直接调用 `native-isp-vps`
+## 二、无缝自建独享出口：澄径 Clearpath 两大黄金架构
 
-作者已将完整的选机、内核调优、3x-ui 零交互部署、全平台防泄露万能订阅与本地领航看板开源沉淀为独立 Agent Skill：
+姐妹开源项目 **澄径 Clearpath（[`luvio-arlan/clearpath`](https://github.com/luvio-arlan/clearpath)）** 已将选型、内核调优、3x-ui/sing-box 自动化部署、万能防泄露订阅、**Zero-Agent 原生桌面领航看板（macOS & Windows）**、零风控 Wi-Fi 医生与独享 IP 科学养护雷达焊成完整闭环。
 
-- **仓库地址**：[`luvio-arlan/native-isp-vps`](https://github.com/luvio-arlan/native-isp-vps)
-- **核心架构**：纯 TCP **`VLESS + Reality + Vision (443/tcp)`** + 跨洋 `FQ + BBR`（1GB 友好缓冲 + 禁 TFO/ECN + `120s` 保活 + `tcpUserTimeout=20000` 淘汰僵尸连接）+ 实测可达双上游 DNS（禁 `rotate`）+ 禁代理内 QUIC `UDP/443` + `GEOIP,no-resolve` Fake-IP 秒发 + 本地 **Native ISP Cockpit** 领航看板 + **Wi-Fi 医生（AI 风控零改动）**。
+### 路线 A vs 路线 B（先定架构再花钱）
 
-### 主流海外 VPS 选型客观对比
-
-| 类型 | 本质与特点 | 适合场景 | 代表商家 |
+| 路线 | 架构组成 | 特点与适用场景 | 协议分工（极易混淆！） |
 | :--- | :--- | :--- | :--- |
-| **美西原生双 ISP（伪家宽）** | 机房托管，但 IP 在主流风控库标为双 ISP；欺诈分极低、几乎不弹 Cloudflare 验证、自带 9929/CMIN2 优化回程；带宽偏保守（约 30–60Mbps） | **绝大多数 Claude / AI 开发者单机首选**（一台机兼顾纯净度、稳定性与省心） | **LisaHost（丽萨主机）** 等美西双 ISP 优化款 |
-| **一线优化线路 IDC** | 纯数据中心 IP，但拥有顶级 CN2 GIA / CMIN2 / 9929 大口子（200M–1G），晚高峰零抖动；面对极严风控站可能更易弹验证 | 追求极致大带宽下载/4K，或作为前置中转搭配双 ISP 落地 | **DMIT（大妈）**、**BandwagonHOST（搬瓦工）**、**VMISS**、**SpartanHost** |
-| **廉价普通 BGP 机房** | 年付 `$10–$25` 纯机房 + 普通国际出口，晚高峰丢包严重、IP 烂大街 | 仅限练手，**严禁登录主力 Claude 账号** | RackNerd / CloudCone / Oracle Cloud 免费段 |
+| **路线 A · 单机省心流**（新手默认） | 1 台美西原生双 ISP VPS（`9929 / CMIN2 / CN2 GIA`） | 零分流心智负担、出口永久固定；适合大多数个人开发者与**已有干净双 ISP 且够用**的用户 | 全程纯 TCP **`VLESS + Reality + Vision (443/tcp)`** |
+| **路线 B · 线路与身份解耦流**（速度 + 性价比天花板） | **高速 CN2 GIA 前置机**（3x-ui + Xray 26.x，1Gbps 大口子）＋ **美西双 ISP 纯落地机**（`sing-box 1.14+`，如年付特价 4837 双 ISP） | **全端订阅零改动**；仅 **Google（含 Play 6 域名防送中）+ 海外高风控 AI + `1.1.1.1/32` 探针**死锁走干净落地，其余大流量直出前置机；落地脏了 5 秒热切换 | **① 客户端 ↔ 前置机（国内跨海）**：必须纯 TCP `VLESS + Reality + Vision`（防国内 UDP QoS 断流）；<br>**② 前置机 ↔ 落地机（美西机房间内联）**：先双向 `mtr` 实测，`<20ms` 且 `<5%` 丢包用 **SS2022**；若绕路或任一方向丢包 `>=5%`，升级原生 **Hysteria 2 + `force-brutal`**（`pinnedPeerCertSha256` 证书指纹钉扎 + Xray `finalmask.quicParams`，禁 TCP Mux） |
 
-### 选机 4 条硬标准
-
-1. **独立公网 IPv4**（绝不选 NAT 共享 IPv4）。
-2. **系统选 Debian 11 / Debian 12（`x86_64` / `amd64`）**。
-3. **配置底线**：1 核 / **≥ 1GB 内存**（避开 384MB–512MB 超售小鸡）/ 10GB+ SSD / 1TB–2TB 月流量。
-4. **外层安全组**：确认商家后台防火墙放行 `443/tcp`、SSH 端口与订阅端口。
+> [!IMPORTANT]
+> **精准纠偏 Hysteria 2 边界**：
+> - **国内 ↔ 入口（客户端直连）**：严禁用 Hysteria 2——白天/晚高峰国内运营商（尤以移动 5G 为甚）对 UDP 针对性 QoS 极易随机断流，必须统一纯 TCP `VLESS + Reality + Vision (443/tcp)` + 禁代理内 QUIC `UDP/443`。
+> - **海外机房间内联（仅路线 B 高丢包链路）**：海外骨干无国内 UDP QoS，实测 20% 丢包链路启用原生 `Hysteria 2 + force-brutal` 可将 `claude.ai` `>500ms` 卡顿从 `6/15` 降至 `0/15`、吞吐从 `2.3 Mbps` 提至 `60.4 Mbps`。
 
 ---
 
-## 三、全网实战避坑沉淀（血泪经验合集）
+## 三、选机、线路与服务端 8 大实战避坑
 
-### 避坑 1：千万别被「廉价香港 / 亚太小机」白天 20ms 延迟迷惑！
-- **三大硬伤**：① **384MB–512MB 廉价亚太小机**（哪怕标称 CMIN2/200M）母鸡严重超售，晚高峰（20:00–23:30）剧烈抖动丢包甚至断流，远不如稳如直线的美西优化线；② **香港 IP 被 Anthropic / OpenAI / Gemini 地理封锁**，根本无法直连 Claude；③ 强行维护「港美双机分流」徒增心智负担，规则稍有漏网就会让账号在港美之间跳 IP 直接触发风控！
-- **结论**：**单台靠谱的美西原生双 ISP（9929 / CMIN2 / CN2 GIA）单机打天下**，最稳最纯净。
+1. **三大运营商回程铁律**：
+   - **中国电信**：认准 **`CN2 GIA（AS4809）`**（电信跨网走联通 `9929` 晚高峰常突发 10%–20% 丢包）；
+   - **中国联通**：`AS9929` 或 `CN2 GIA` 均稳，次选 `4837`；
+   - **中国移动**：认准 **`CMIN2（AS58807）`** 或 `CN2 GIA`，性价比最高。
+   - **搬瓦工避坑**：避开 `USCA_2`（普通直连）与 `USCA_3`（CN2 GT 晚高峰炸裂），认准 `DC6 / DC9 / DC1 / DC99`。
+2. **明确广播 IP 边界**：高速 CN2 GIA 线路机常见广播 IP，**极适合做前置与日常大流量出口，但严禁裸连 Claude / OpenAI / Google Play**（极易触发 Google Play 永远「等待中…」送中黑洞或 AI 风控）；走路线 B 将 6 条 Google 域名（`geosite:google`、`googleapis.cn`、`xn--ngstr-lra8j.com`、`gvt1.com`、`gvt2.com`、`ggpht.com`）+ AI 域名 + `1.1.1.1/32` 死锁至干净双 ISP 落地即可根治。
+3. **弃坑 384–512MB 廉价香港/亚太小机 & 拒交高价真家宽“焦虑税”**：
+   - 廉价港/亚小机母鸡严重超售且香港 IP 被 Anthropic 地理封锁，强做港美分流极易跨国跳 IP 触发风控；
+   - 高价静态住宅 VDS（如 ¥899+/年仅退站内余额）相对干净美西双 ISP 对 AI 防风控增益接近零（Linux TCP 指纹与跨洋 RTT 特征仍在），无需盲目交焦虑税；
+   - 硬件底线：独立公网 IPv4 · `Debian 12` / `Ubuntu 24.04 (x86_64)` · `>= 1GB` 内存 · 10GB+ SSD。
+4. **防商家高序号 `/etc/sysctl.d/999-sysctl.conf` 覆盖 `tcp_fastopen`**：写入 `99-vps-tuning.conf` 后须 `sysctl` 实测复核 `tcp_fastopen=0`、`tcp_ecn=0` 与 `fq + bbr`，避免商家镜像预置 `999-sysctl.conf` 覆盖引发跨海 SYN 黑洞（偶发 1–3s 卡顿）。
+5. **VPS `/etc/resolv.conf` 坏上游与 `rotate` 坑**：部分机房屏蔽个别公共 DNS；Xray REALITY 每条新连接都会解析伪装目标，若掺入坏上游并开 `rotate`，1/3 握手会随机白等 2 秒。须先 `dig` 逐个实测、仅留可达上游且**禁用 `rotate`**。
+6. **路线 B 必防 WebRTC STUN 与 Claude Shield 双通道冲突**：
+   - 前置机 `routing.rules` 永远保留 `api` 在索引 `0`，索引 `1` 加 `udp 3478,19302 -> block` 堵 WebRTC 泄露（**严禁全量 UDP 走落地**）；
+   - 收紧落地机 UFW 防火墙前，务必核对前置机 **`1.1.1.1/32` 与 `claude.ai` 走同一活跃落地出站**，否则会触发 Claude Shield「系统全局通道暂未连通」告警。
+7. **已有养熟双 ISP 绝不为省小钱乱换机**：长期稳定在线的独享纯净 IP 信用度会持续累积，勿因每月几十元差价盲目开新 IP 盲盒；三端（电脑 / 手机 / 浏览器）必须锁定**同一国家、同一枚固定出口**，严禁上午美国下午日本跨国瞬移。
+8. **节点共享边界（UUID 不影响风控，邻居行为才决定生死）**：
+   - Claude 看不到 VLESS UUID，只看到公网 IP；自己备 2–3 个号（隔天错峰注册）或与**完全可控的伴侣**（各自独立账号 + 统一防泄露规则）共用同一纯净 IP 风险可控；
+   - **严禁为了省钱跟管不住行为的陌生人/网友拼 IP**——对方只要有一次忘开代理、接反代池或跑爬虫，整枚 IP 信誉连坐崩盘。
 
-### 避坑 2：为什么弃用 Hysteria2，全面统一为纯 TCP `VLESS + Reality + Vision`？
-- **实战血坑**：Hysteria2 基于 UDP，白天及晚高峰在国内运营商（尤其是移动 5G / 部分宽带）极易遭遇 **UDP 针对性限速（QoS）与随机超时断流**；而纯 TCP `VLESS + Reality + Vision (443/tcp)` 每条流独立 TCP 互不连坐、伪装原生 TLS 1.3，搭配内核 `FQ + BBR` 与禁代理内 QUIC `UDP/443`，全天候稳如磐石。
+---
 
-### 避坑 3：三大运营商怎么看回国线路（别花冤枉钱！）
-- **中国移动**：天选省钱运营商，认准 **`CMIN2（AS58807）`** 回程直达、零国内跨网；不要花高价去买专门给电信溢价的 CN2 GIA。
-- **中国联通**：认准 **`AS9929`** 精品回程。
-- **中国电信**：认准 **`CN2 GIA（AS4809）`**，次选 `9929`。
-- **注意预算倒挂**：性价比品牌（如 VMISS）买入门优化款即可；千万别买折合 ¥1,500+/年的高配溢价单，同预算直接能上 DMIT 一线旗舰。
+## 四、独享 IP 科学养护与防“送中”铁律（零刷量反噬）
 
-### 避坑 4：已有稳定双 ISP 节点后，千万别为了省 ¥20/月 去换套餐换 IP！
-- **IP 稳定 > 一切**：Claude / Google / Cloudflare 会逐步信任长期稳定在线的独享纯净 IP；为了每月省一顿外卖钱重买机器换新 IP，不仅要重新迁移部署，还可能因 IP 突变触发重新验证或风控复核，因小失大。
+> **核心心法**：独享双 ISP IP 的纯净度靠**零噪音、零污染、零泄露**守出来，绝非靠脚本“刷”出来！
 
-### 避坑 5：VPS 本机 `/etc/resolv.conf` 坏上游导致「新网页/AI 请求随机卡 2 秒」
-- **实战定位**：部分机房会静默屏蔽 `1.0.0.1` 等个别公共 DNS。Xray REALITY 对每条新连接都会解析伪装目标域名，若 `/etc/resolv.conf` 里混入不可达 DNS 又开了 `rotate`，约 1/3 的连接会先傻等满超时！
-- **解法**：`native-isp-vps` Stage 1 会逐个 `dig` 实测上游可达性，只写入 100% 可达的前 2–3 个上游、移除 `rotate`、并在必要时解除 DHCP/cloud-init 覆写锁死，保证连续 6 次解析均 `<100ms`。
-
-### 避坑 6：为什么 Clash 测速延迟和 Native ISP 看板的物理 RTT 不一样？
-- **两者都没错，测的链路范围不同**：看板绑定物理网卡测的是「本机 ⇄ VPS」纯 TCP 裸握手 RTT（美西优化线约 130–210ms，用来判断线路是否拥堵绕路）；Clash 测的是「本机 ⇄ 加密隧道 ⇄ VPS ⇄ 外部测速站」端到端耗时（天然多出 40–70ms，用来看网页/API 体感）。
-
-### 避坑 7：节点能不能分享给伴侣或 1–2 个靠谱好友？会不会封号？
-- **核心原则**：**UUID 本身完全不影响风控**（Claude 根本看不见你的 VLESS UUID，它只看到同一个 VPS 公网 IP）。
-- **真正决定安不安全的 3 件事**：
-  1. **严禁共用同一个 Claude 账号**（必须各自用各自的独立账号；同一纯净原生 IP 下 2–3 个熟人各自用自己的号，如同家庭宽带路由器，风险可控）。
-  2. **亲友端也必须套用防泄露规则**（禁 QUIC UDP/443、关 IPv6、不误开全局把国内视频全走 VPS 耗光流量）。
-  3. **严禁拿这枚 IP 跑爬虫、批量注册小号、高频切号或二次外传**——一旦拉黑整枚 IP 信誉，全员连坐。
-  4. 与伴侣共用可走同一 `Shared` 订阅最省心；给好友分享建议在 3x-ui 拆独立 UUID + 流量上限，方便单独统计与随时收回。
+1. **严禁后台定时 `curl` / Python 刷流量“养 IP”**：裸 OpenSSL JA3 指纹高频撞 Google / WAF 会直接推高欺诈分并反噬 Claude 账号。
+2. **源头防污染 5 条红线**：
+   - 关闭手机 Google 位置记录（Timeline）与非必要后台定位，防止国内 GPS/Wi-Fi BSSID 经代理上报导致 Google “送中”；
+   - 全程纯 TCP Reality Vision + 禁 IPv6 + 禁代理内 QUIC + Fake-IP；
+   - 保持 Xray 路由阻断 BT/P2P（`protocol: ["bittorrent"] -> blocked`）；
+   - 封堵出站 TCP 25 端口（防垃圾邮件牵连拉黑）；
+   - 不跑端口扫描、批量爬虫或高并发压测。
+3. **每日低噪观测与官方合规纠偏**：使用 **Clearpath「IP 养护雷达」**（Zero VPS Agent，集成 `ipquery.io` + 三源 Geo + **5 大活跃 DoH DNSBL**：Barracuda / SpamCop / UCEPROTECT L1 / DroneBL / Blocklist.de + Google 防送中三核 + `api.anthropic.com` / `cdn-cgi/trace` 零误报风控盾）。一旦意外“送中”，先堵漏止血，再通过 Google 官方纠偏入口 [`support.google.com/websearch/workflow/9308722`](https://support.google.com/websearch/workflow/9308722) 提交等待刷新。

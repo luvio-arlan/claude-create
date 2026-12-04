@@ -12,6 +12,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+from . import __version__
 from .purity import _build_opener, _http_get_json, _http_get_text, detect_local_proxy
 
 RELEASE_API_URL = "https://api.github.com/repos/luvio-arlan/claude-shield/releases/latest"
@@ -106,7 +107,7 @@ def sha256_file(path: Path) -> str:
 def _download_file(url: str, dest: Path, proxy_url: Optional[str]) -> None:
     if not is_trusted_download_url(url):
         raise ValueError(f"Refusing untrusted download URL: {url}")
-    req_headers = {"User-Agent": "claude-create-installer/1.1"}
+    req_headers = {"User-Agent": f"claude-create-installer/{__version__}"}
     import urllib.request
 
     req = urllib.request.Request(url, headers=req_headers)

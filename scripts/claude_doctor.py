@@ -6,7 +6,7 @@ Subcommands:
   env-audit      Read-only local proxy/TUN/IPv6/timezone/Claude Shield & banned-trace scanner
   mobile-config  Generate anti-leak configs for Shadowrocket/FlClash/Surge/Loon/Sing-box
   readiness      5-Pillar + Maintenance Red-Line readiness evaluator
-  install-guide  OS-matched installation blueprints for Claude Shield & native-isp-vps
+  install-guide  OS-matched installation blueprints for Claude Shield & Clearpath
 """
 
 from __future__ import annotations
@@ -78,7 +78,7 @@ def _print_markdown_env(report: Dict[str, Any]) -> None:
     print(
         f"- **已装套件**: Claude Shield={'✅' if apps['claude_shield'] else '❌'} | "
         f"Aegis={'✅' if apps['aegis_browser'] else '❌'} | "
-        f"Native ISP Cockpit={'✅' if apps['native_isp_cockpit'] else '❌'} | "
+        f"Clearpath={'✅' if apps['clearpath'] else '❌'} | "
         f"Claude CLI={'✅' if apps['claude_cli'] else '❌'}"
     )
     if report["findings"]:
@@ -152,7 +152,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_ready.add_argument("--frequent-country-hopping", action="store_true")
     p_ready.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output")
 
-    p_inst = sub.add_parser("install-guide", help="OS-matched Claude Shield & native-isp-vps blueprints")
+    p_inst = sub.add_parser("install-guide", help="OS-matched Claude Shield & Clearpath blueprints")
     p_inst.add_argument("--os", dest="target_os", default="macos", help="macos | windows | linux")
     p_inst.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output")
 

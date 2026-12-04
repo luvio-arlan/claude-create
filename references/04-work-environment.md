@@ -1,84 +1,102 @@
-# Pillar 5 · 工作环境隔离、三大路线对比与桌面代理避坑大全
+# Pillar 5 · 工作环境隔离、Claude Shield v5.0 与桌面代理防漏大全
 
-> **为什么有了干净 IP 还是会翻车？**
-> 实战中大量「明明买了独享美西 IP 却突然被封/弹验证」的案例，根因全在**本机工作环境细节暴露**：
-> 1. **休眠唤醒裸连**：Mac 合盖唤醒瞬间物理网卡先于 TUN 恢复，后台进程毫秒级用国内真实 IP 重连。
-> 2. **时区与语言冲突**：出口在洛杉矶，进程时区却是 `Asia/Shanghai`、界面语言 `zh-CN`，且遥测持续上报。
-> 3. **原版图标复活误触**：Claude Desktop 自动更新会在 `/Applications` 重新生成原版 `Claude.app`，手滑一点即绕过所有代理参数。
-> 4. **旁路泄露**：Electron / Node / 浏览器经由原生 IPv6、QUIC（UDP/443）、WebRTC STUN 或明文 DNS 绕过代理直连。
-> 5. **多账号串号与历史残留**：共享 Cookie / Desktop 数据目录 / `~/.claude.json` / macOS 钥匙串凭据。
+> **AI Agent 速读导引（SSOT · 本地防泄露套件、浏览器指纹参数、桌面代理规则与企业网排坑）**
+> - **唯一职责**：三大工作环境隔离路线对比、**Claude Shield v5.0** 核心能力与安装、AdsPower 100% 真实度纠偏参数、桌面「国内白名单以外全走海外 + 零 DIRECT 回落」防漏规则、Tailscale/公司网/CC-Switch 排坑。
+> - **分工边界**：手机端防泄露见 [05-mobile-leak-defense.md](./05-mobile-leak-defense.md)；多号 `setup-token` 切换与封号净尘重开见 [06-maintenance-and-redlines.md](./06-maintenance-and-redlines.md)。
 
 ---
 
-## 一、三大工作环境隔离路线深度对比
+## 一、为什么有干净 IP 还是会翻车？（5 大本机暴露源）
 
-解决 DNS 泄露、时区、语言与位置暴露问题，目前主流有 **3 条成熟路线**：
+1. **休眠唤醒 / 开机抢跑裸连**：合盖唤醒或电脑重启时物理网卡先于 TUN 恢复，原版 `Claude.app` 或 CLI 毫秒级用国内真实 IP 重连；代理崩溃/被退出时默认回落 `DIRECT`。
+2. **第三方遥测漏出**：只给 `claude.ai` / `anthropic.com` 配代理，但客户端遥测与统计（`statsig.anthropic.com`、`claudemcpclient.com`、Datadog、`googletagmanager.com` 等）命中普通分流或混入国内白名单，直接走了国内直连。
+3. **让正在登录的 Claude Code 自己改代理**：修改 Clash 配置重启闪断 1 秒，正在运行的 Claude Code 立刻用国内真实 IP 发包——**任何改网络/清环境的操作，必须交由未登录 Claude 的终端或其他本地 Agent 原子执行**！
+4. **时区、语言与原版图标误触**：出口在美国、进程时区却是 `Asia/Shanghai` 与 `zh-CN`；Claude Desktop 自动更新在 `/Applications` 复活原版 `Claude.app`，手滑点开即绕过防护。
+5. **底层旁路泄露**：原生公网 IPv6、QUIC（UDP/443）、WebRTC STUN、明文 DNS（53/853）或 **Tailscale MagicDNS（`100.100.100.100`）** 绕过代理直连。
 
-| 维度 | 路线 1 · 连接海外 VPS 回传使用（Remote SSH + tmux） | 路线 2 · 本地虚拟机（代表项目：`Claude Cage` / Lima VM） | 路线 3 · 本地原生零损耗套件（代表项目：**`Claude Shield`**） ⭐首选 |
+---
+
+## 二、三大工作环境隔离路线深度对比
+
+| 维度 | 路线 1 · 海外 VPS + Remote SSH + `tmux` | 路线 2 · 本地虚拟机（如 `Claude Cage` / Lima VM） | 路线 3 · 本地原生零损耗套件（**`Claude Shield v5.0`**） ⭐首选 |
 | :--- | :--- | :--- | :--- |
-| **核心原理** | 直接在海外 VPS 上安装 Claude Code，本地通过终端 / VS Code Remote-SSH + `tmux` 连接操控 | 在本机运行轻量 Linux 虚拟机或容器沙盒（如 `Lee-xeo/Claude-Cage`、`PACHAKUTlQ/ClaudeCage`），把代理、指纹与环境装进 VM | 单进程内嵌 **Rust 安全内核** + 系统原生界面（macOS SwiftUI / Windows Tauri v2），0ms 本地闸门 + 内核级 `pf` / `WFP` 防泄露 + **Aegis 专属浏览器** |
-| **覆盖范围** | 仅限 CLI（远程终端），不支持本地网页与 Desktop | CLI + VM 内浏览器（本地 GUI 体验弱） | **网页端（Aegis）+ 桌面端（Claude Desktop）+ 终端（Claude Code CLI）+ 手机扫码体检** 全闭环 |
-| **本机资源占用** | 本地近乎零开销（依赖远端服务器算力） | **较高**（常驻 VM 吃 2–4GB+ 内存、掉电快、目录挂载 IO 损耗） | **零虚拟机损耗**，100% 原生速度，窗口收起后台自动降频 |
-| **IP 质量风险** | 多数云 VPS 为机房 IDC IP，需专门选双 ISP 且防邻段污染 | 取决于为其配置的代理节点质量，VM 内 TUN/防泄露配置门槛较高 | 自动绑定你的独享双 ISP 代理，内置 **4 源风控体检 + 同地区换节点（可选）** |
-| **离线挂机与多端** | **极佳**（合盖/手机 Termius 照样跑 `tmux` 长任务） | 依赖本机开机在线 | 依赖本机开机在线 |
-| **适合人群** | 习惯纯云端开发、需要长时间离线挂机跑重构的极客 | 极度追求内核级 VM 隔离、愿意承担内存与配置成本的进阶用户 | **95% 个人与专业开发者首选**：开箱 30 秒部署、零性能损耗、三端统一防护且可一键无损卸载 |
+| **覆盖范围** | 仅限终端 CLI，无本地网页与 Desktop | CLI + VM 内浏览器（本地 GUI 弱） | **macOS · Windows · Android · iOS 四端**（网页 Aegis + Desktop + CLI + 手机伴侣/扫码体检） |
+| **本机开销** | 本地近零开销（依赖远端算力） | 较高（常驻 VM 吃 2–4GB+ 内存与续航） | **零虚拟机损耗**，100% 原生速度，窗口遮挡后台自动降频 |
+| **防漏与自愈** | 脱离本地网络；但多数云 VPS 为机房 IP | 强命名空间隔离，VM 内 TUN 配置门槛高 | **Rust 0ms 断线闸门 + 近实时出口告警与先冻后验 + 内核 `pf`/`WFP` 防泄露** |
+| **适合人群** | 需要合盖/手机离线长跑 `tmux` 的纯云端极客 | 愿承担内存与配置成本的强 VM 隔离偏好者 | **95% 开发者首选**：5 步向导 30 秒部署，三端统一防护且随时一键无损卸载 |
 
 ---
 
-## 二、首选方案落地：Claude Shield（macOS · Windows 原生防封套件）
+## 三、首选方案：Claude Shield v5.0（macOS · Windows · 手机四端套件）
 
-- **开源仓库**：[`luvio-arlan/claude-shield`](https://github.com/luvio-arlan/claude-shield)
-- **官方网站**：[`claudeshield.cn`](https://claudeshield.cn/)
+- **开源仓库**：[`luvio-arlan/claude-shield`](https://github.com/luvio-arlan/claude-shield) · **官方网站**：[`claudeshield.cn`](https://claudeshield.cn/)
+- **能力边界**：只把「网络与运行环境」做到极致（出口纯净稳定、断网/漂移 0ms 不裸连、内核防旁路、时区语言一致、多账号隔离）；付款卡、手机号、使用行为与合规政策需用户自行把关，绝不承诺零封号。
 
-### 核心 6 道硬核防线（退出状态栏 UI 不撤除底层防护）
+### 核心 7 道硬核防线（退出状态栏界面不撤除底层防护）
 
-1. **0ms 断线保护闸门（Fail-Closed）**：无锁 CAS 本地 Rust 闸门；断网/休眠唤醒/节点漂移瞬间发 TCP `RST` 切断连接，并确认异常时立即关闭全部 Claude 桌面版与 CLI 进程，杜绝毫秒级裸连。
-2. **内核级 `pf`（macOS） / `WFP`（Windows）防泄露**：root 独立 helper / LocalSystem 服务在 TUN 放行前阻断公网全局 IPv6、QUIC、WebRTC STUN/TURN 与明文 DNS（53/853），重启后自动保持。
-3. **Aegis 原生专属浏览器（WebKit / WebView2）**：每身份独立物理数据容器；**引擎层原生锁定出口时区与 `en-US` 语言、禁用非代理 WebRTC、绝不回落直连、零 JS 注入魔改**（不触发 Cloudflare Turnstile 篡改告警）；支持 **`⇧⌘N` 无痕窗口**（隔离本地存储且继承全套防泄露护盾）。
-4. **无感三端时区与语言对齐**：自动为 Aegis、Claude Desktop、Claude Code CLI 注入目标出口时区（如 `America/Los_Angeles`）与 `en-US`；**完全不改动电脑右上角的北京时间**，不影响微信、日历与日常办公。
-5. **原版隐藏与 OAuth 登录接管**：将 `/Applications/Claude.app` 归档至 `~/.local/apps/` 防误触，系统级 URL 路由自动把 Claude / Anthropic 登录授权导向 Aegis，其他日常网页继续走你的 Chrome / Safari。
-6. **空间净尘 + 多账号身份空间 + 扫码给手机体检**：一键无损清旧号痕迹（保鲜 `CLAUDE.md`/`skills/`/`commands/`/`agents/`）、多账号物理隔离（硬性禁止两空间共用同一出口 IP）、一键扫码验手机 DNS/IPv6/WebRTC/出口一致性。
+1. **0ms 断线保护 + 近实时出口告警（v5.0.7 核心升级）**：
+   - 本地 Rust 闸门经 `gate.sock` / Windows Named Pipe 毫秒级实时推送状态（25ms 合并，替代旧 3–15s 轮询），0ms fail-closed `TCP RST` 断流不变；
+   - **先冻后验（Trip first, verify after）**：一旦检测到绑定节点/模式/TUN 变动，立即先将闸门冻结为 `exit_verifying`，待三点出口（代理 / 系统全局 / `claude.ai`）实测通过再放行或升级熔断；
+   - **真实 Claude 流量即健康探针**：仅统计发往 Claude 域名的隧道，代理早期返回 `200` 但节点无首包/静默断开时立即告警，非 Claude 域名被拦截绝不误报；确认异常可同步关闭全部 Claude 桌面版与 CLI 进程。
+2. **内核级 `pf`（macOS） / `WFP`（Windows）防泄露**：root 独立 helper / LocalSystem 服务（`ClaudeShieldFirewall`）在 TUN 放行前拦截公网 IPv6、QUIC、WebRTC 与直连 DNS，支持一键完整还原。
+3. **Aegis 原生专属浏览器（WebKit / WebView2）**：每身份独立物理容器；**引擎层原生锁定时区与 `en-US`、禁用非代理 WebRTC、绝不回落直连、零 JS 注入魔改**（不触碰 Cloudflare 反篡改告警）；支持 `⇧⌘N` 无痕窗口。
+4. **无感三端时区与语言对齐**：仅为 Aegis / Claude Desktop / CLI 注入目标出口时区与 `en-US`，**完全不改动电脑系统北京时间**，不影响微信、日历与日常办公。
+5. **原版隐藏与 OAuth 登录接管**：将 `/Applications/Claude.app` 归档至 `~/.local/apps/` 防更新复活误触；系统级 URL 路由仅将 Claude 登录导向 Aegis，其他日常网页继续走你的默认浏览器。
+6. **空间净尘（带二次确认）+ 多账号身份空间**：v5.0.6 起执行「空间净尘」前强制弹出二次确认对话框（默认主动作「保留账号」，防止误清健康主力号），仅用于旧号被封换新；清理 4 大残留面同时无损保鲜 `CLAUDE.md`/`skills/`/`commands/`/`agents/`；空间间硬性禁止共用出口。
+7. **手机端原生伴侣（v5.0+ Android APK / iOS 17 IPA）+ 电脑扫码体检**：详见 [05-mobile-leak-defense.md](./05-mobile-leak-defense.md)。
 
-### 30 秒安装避坑提示
-- **macOS**：下载最新 `Claude-Shield-v*-macOS-arm64.dmg` 拖入 `/Applications`；开源本地签名首次打开若提示无法验证，终端执行一次 `xattr -cr "/Applications/Claude Shield.app"` 即可。
-- **Windows x64**：下载 `Claude-Shield-v*-Windows-x64-Setup.exe` 安装（自动装 Aegis 与 `ClaudeShieldFirewall` WFP 服务）；遇 SmartScreen 点「更多信息 → 仍要运行」。
-- **首次登录接管确认**：先装 Claude Shield 再装 Claude Desktop 时，务必在控制台「Aegis 浏览器」页点击「一键授权」开启系统 URL 路由接管，防止点击「Continue with Google」时桌面端拉起宿主机默认 Chrome 导致指纹/Cookie 外溢。
-- **无需时随时可逆**：App 内「系统设置 → 卸载并还原」或终端运行 `claude-shield uninstall --remove-app`，100% 完整还原系统改动。
+### 一键校验安装与卸载
+```bash
+# 预览最新正式版与官方 SHA-256（拒绝未签名/非官方源）
+python3 scripts/claude_doctor.py install-shield
+# 确认后自动下载、强校验 SHA-256 并安装启动（macOS 拷贝到 /Applications + xattr -cr；Windows 拉起 Setup.exe）
+python3 scripts/claude_doctor.py install-shield --apply
+# 随时一键无损卸载还原
+claude-shield uninstall --remove-app
+```
+> **桌面端防抢跑提醒**：若未通过 Claude Shield 隐藏原版 `Claude.app`，务必在系统设置中**关闭 Claude 桌面版「开机自启动」**并取消 macOS 重启时「重新打开窗口」勾选，防止重启瞬间 TUN 尚未就绪导致桌面端抢跑裸连。
 
 ---
 
-## 三、补充方案：AdsPower 指纹浏览器正确配置（仅网页端备选）
+## 四、备选方案：无 Claude Shield 时的指纹浏览器与系统时区纠偏
 
-如果因特殊场景（例如 Linux 或临时只需网页端）使用 **AdsPower** 指纹浏览器，请照抄这套实战验证参数：
+若处于 Linux 或特殊场景需使用 **AdsPower** 等指纹浏览器隔离纯网页端，**务必避开「全开假噪音」的反效果坑**！
 
-| 配置项 | 推荐值 | 避坑原因 |
+> [!WARNING]
+> **实战纠偏（切勿照抄旧教程全开 Canvas/WebGL/Audio 噪音！）**：
+> 打开 `Canvas`、`WebGL 图像`、`AudioContext`、`ClientRects`、`SpeechVoices` 假噪音后，浏览器每次渲染会注入随机噪点，在 **Cloudflare 高级盾** 与 **BrowserScan** 中一眼暴露为「伪造指纹浏览器」，反而疯狂弹验证！这与 **Claude Shield Aegis「零 JS 注入」** 原理完全一致。
+
+| 配置项 | 实测最稳推荐值 | 原理 |
 | :--- | :--- | :--- |
-| **新建方式** | 必须点「新建浏览器」，**严禁「复制」旧环境** | 旧环境（尤其是触发过 KYC/封号的）留存了关联指纹与缓存；删除旧环境后连回收站与本地 cache 目录一并清掉 |
-| **操作系统** | Mac 选 **macOS**，Win 选 **Windows** | 切勿跨系统伪装，字体列表与渲染引擎极易露馅 |
-| **代理设置** | 自定义 `Socks5` → 指向本机代理（如 `127.0.0.1:7897`）或直填独享双 ISP | 点「检查代理」确认出口 IP 与目标城市一致 |
-| **WebRTC** | **替换** | 对齐代理 IP，不选「真实」（会泄本地 IP） |
-| **时区 / 语言** | 开启 **基于 IP 生成**（对齐 `en-US`） | 防止与出口 IP 跨区冲突 |
-| **地理位置** | **询问** + 基于 IP 生成 | 禁止网站静默读真实定位 |
-| **Canvas / WebGL 图像 / AudioContext** | 全部改为 **噪音（Noise）** | 选「真实」会直接透传宿主机真实硬件指纹并与旧浏览器撞指纹 |
+| **新建方式 / 随机指纹** | 点「新建环境」（**严禁复制被封旧环境**）；底部 **随机指纹 = 关闭** | 锁死固定设备特征，避免每次打开像换新电脑 |
+| **浏览器 / 系统** | `SunBrowser`（Chrome 内核）；**匹配本机真实系统**（Mac 选 macOS，Win 选 Windows） | 严禁跨系统伪装，防底层字体与渲染穿帮 |
+| **代理 & WebRTC** | 绑定独享干净 Socks5（或 `noproxy` 走本机防漏出口）；走 `noproxy` 时 **WebRTC 必选「禁用」** | 阻断 STUN 泄露本机真实 IP |
+| **时区 / 地理 / 语言** | 全部开启 **基于 IP**（界面语言「基于语言」） | 自动对齐出口城市时区与 `en-US` |
+| **硬件噪音（关键！）** | **仅开「媒体设备：噪音 Auto」**；`Canvas` / `WebGL 图像` / `AudioContext` / `ClientRects` / `SpeechVoices` **全部关闭（选真实）**；WebGL 元数据 / CPU / RAM / MAC 全选「真实」 | 消除伪造噪点，经 `browserscan.net` 实测可达 100% 指纹真实度（个别机型 WebGL 轻微扣分无碍） |
+| **端口扫描保护 / TLS** | 端口扫描保护 **启用**；禁用 TLS 特性 **关闭** | 阻断网页探测本机代理/开发端口，保留原生 TLS 特征 |
+
+- **裸跑无 Claude Shield 时的本机时区折中法**：若未装 Claude Shield 直接在终端跑 CLI，可将系统时区改为 **`Asia/Taipei`** 或 **`Asia/Singapore`**（同为 `UTC+8`、显示时间一分不变，但程序读不到中国大陆时区；Windows 务必同时关掉系统「自动设置时区」防自动跳回）。*已装 Claude Shield 时无需改系统时区。*
 
 ---
 
-## 四、桌面代理（Clash Verge Rev / Mihomo）与企业网高频避坑大全
+## 五、桌面代理防漏铁律（Clash Verge Rev / Mihomo）与企业网排坑
 
-### 1. Clash Verge Rev 日常最优开关清单
-- **虚拟网卡模式（TUN）**：✅ **开**（`strict-route: true`，协议栈锁定 **`Mixed`**，切勿选 `Mips`，`dns-hijack` 含 `any:53` 与 `tcp://any:53`）
-- **系统代理（System Proxy）**：❌ **关**（开了 TUN 无需再开系统代理）
-- **DNS 覆写**：✅ **开**（`enhanced-mode: fake-ip` + `respect-rules: true` + 国内阿里/腾讯 DoH + 海外 Cloudflare/Google DoH）
-- **IPv6**：❌ **关**（`ipv6: false`，彻底封堵国内宽带公网 IPv6 绕过代理导致 `t.co` 白屏或暴露中国 IPv6）
-- **统一延迟**：✅ **开** | **代理模式**：**规则（Rule）**
+### 1. 最稳分流拓扑：「仅纯国内白名单直连 + 其余全部锁死海外 + 零 DIRECT 回落」
+- **核心原理**：国内合规要求境内服务商数据存境内，Anthropic 不可能使用境内数据商收集遥测。因此绝不能仅给 `claude.ai` 写几条代理规则，而应反向配置：
+  1. **规则顶层优先级**：① 禁代理内 QUIC（`UDP/443 REJECT`）；② **Claude 全域名（`claude.ai`、`claude.com`、`anthropic.com`、`claudeusercontent.com`、`claudemcpclient.com`）与 `GEOSITE,geolocation-!cn` 必须排在国内白名单之前**——国内名单（如 `Loyalsoldier/clash-rules`）混有数百条海外统计域名（`googletagmanager.com`、`doubleclick.net` 等），不先拦走就会漏国内 IP！
+  2. **仅纯国内白名单直连**：局域网/保留段（含 `100.64.0.0/10`）、`GEOSITE,CN,DIRECT`、`GEOIP,CN,DIRECT,no-resolve`（务必带 `,no-resolve`）；
+  3. **焊死兜底无回落**：最后 `MATCH` 指向手动选择的固定「海外出口」组，且**该策略组内严禁出现 `DIRECT`**（节点挂了宁可断网，绝不静默回落国内直连）。
+- **Clash Verge Rev 最优开关**：TUN ✅开（`strict-route: true`，协议栈 **`Mixed`**，`dns-hijack: [any:53, tcp://any:53]`）、开机自启 ✅开、系统代理 ❌关、DNS 覆写 ✅开（`enhanced-mode: fake-ip` + `respect-rules: true` + `ipv6: false`）、模式 **规则（Rule）**。
+- **改配置防断网护栏**：先备份配置目录并写好离线 `restore.sh`；将「退出客户端 → 替换配置 → 重启 → 校验出口 → 失败自动回滚」放进单条原子脚本由非 Claude 终端执行（**切忌让正在运行的 Claude Code 自己改 Clash 配置**）。
 
-### 2. 六大真实高频疑问与秒解
+### 2. 七大高频实操踩坑与秒解
 
-| 高频疑问 / 踩坑现象 | 真相与标准解法 |
+| 现象 / 疑问 | 真相与标准解法 |
 | :--- | :--- |
-| **Q1：Fake-IP（`198.18.0.x`）每次重启都会变，Claude 会封号吗？** | **完全不会！** `198.18.0.x` 只在你电脑本地网卡与 Clash 之间打转，根本不会发到外网；Claude 服务端看到的永远是你海外 VPS 的固定公网 IP。 |
-| **Q2：开「系统代理」比开「TUN」更省 VPS 流量吗？** | **不会，耗流量几乎一模一样！** 省不省流量取决于分流规则（国内直连 `GEOSITE,CN,DIRECT` / `GEOIP,CN,DIRECT,no-resolve`），不开 TUN 只会让终端 CLI / AI 工具偷偷走国内 IP 直连，反而高危！ |
-| **Q3：把 Clash 切到「全局模式（Global）」后为什么断流 / Claude Shield 暂停了？** | Clash 切全局后统一走 **`GLOBAL` 代理组**，而该组默认常停留在 **`DIRECT`（直连）**！把 `GLOBAL` 下选中你的海外独享节点，或切回「规则模式」即可秒恢复。 |
-| **Q4：开了 TUN + 美国 VPS 后，连不上公司内网 / 公司内部模型网关怎么办？** | 不要关梯子！两步无感共存：① 在 Clash Verge「全局扩展覆写配置」加 `prepend-rules: [DOMAIN-SUFFIX,corp-gateway.example.net,DIRECT]`；② 去「**Clash 设置 → DNS 覆写 ⚙️ → Fake-IP 过滤**」追加 `'+.corp-gateway.example.net'`（注意不要把 `dns:` 写在 Merge 里，会被应用 DNS 设置丢弃！），重启 TUN 即通。**红线**：严禁把公司 API 网关与官方 Claude 订阅混在同一套 Claude CLI / Desktop 配置目录中！ |
-| **Q5：公司 VPN 客户端与 Clash TUN 打架断网怎么办？** | 两者都在抢系统虚拟网卡路由表与 DNS。① 若只是连公司 Wi-Fi（路由器层企业跨境专线），**不冲突**，Clash 加密包会借道公司专线再送到你的美国 VPS（套娃中转且出口仍是美国）；② 若出差必须同时开本机公司 VPN，临时**关闭 Clash TUN，仅开系统代理**（浏览器和桌面版仍走美国，但终端 CLI 需手动 `export https_proxy=http://127.0.0.1:7897` 防漏连）。 |
-| **Q6：Claude Desktop 突然聊天记录空白并报 `Gateway returned an error (502)`？** | 大概率误开了 CC-Switch 等本地中转工具，把桌面版切进了第三方网关模式（目录变 `Claude-3p`，请求 `127.0.0.1:15721`）。点击页面 **「Open Setup」**（并关掉中转接管）切回官方账号模式，原 `Claude/` 目录里的会话即无损恢复。 |
+| **Q1：本机装了 Tailscale，为什么依然漏 DNS？** | Tailscale 开启 MagicDNS 会将首选系统 DNS 接管为 **`100.100.100.100`**，导致查询绕过 Clash TUN！请关闭 Tailscale 全局 `Override local DNS` 并重跑 `claude_doctor.py env-audit` 与 `ip-audit` 验真。 |
+| **Q2：Fake-IP（`198.18.0.x`）每次重启都会变，会封号吗？** | **完全不会！** `198.18.0.x` 只在本地网卡与代理核心间流转，永不上公网；Anthropic 看到的永远是你固定的海外出口 IP。 |
+| **Q3：开「系统代理」比开「TUN」更省 VPS 流量吗？** | **不会！** 省流量取决于国内直连规则；不开 TUN 只会让终端 CLI / AI 工具偷偷走国内 IP 直连，极其危险。 |
+| **Q4：切到「全局模式（Global）」后突然断流 / Claude Shield 熔断？** | Clash 切全局后统一走 `GLOBAL` 组，而该组默认常停在 `DIRECT`！改选你的海外独享节点，或切回规则模式即可。 |
+| **Q5：开 TUN 后连不上公司内网 / 内部网关怎么办？** | 勿关梯子！两步共存：① 全局扩展加 `prepend-rules: [DOMAIN-SUFFIX,corp.example.net,DIRECT]`；② 去「DNS 覆写 → Fake-IP 过滤」追加 `'+.corp.example.net'`。**红线**：严禁把公司 API 网关与官方 Claude 订阅混在同一套配置目录！ |
+| **Q6：公司本机 VPN 与 Clash TUN 冲突怎么办？** | 仅连公司企业专线 Wi-Fi 通常不冲突（Clash 加密包套娃出美西）；若必须同时开本机公司 VPN，临时关 Clash TUN 改开系统代理，并为 CLI 显式 `export https_proxy=http://127.0.0.1:7897`。 |
+| **Q7：Claude Desktop 突然记录空白并报 `Gateway returned an error (502)`？** | 误切进了第三方中转模式（目录变 `Claude-3p`，指向 `127.0.0.1:15721`）。点击页面 **「Open Setup」** 并关闭中转接管切回官方模式，原 `Claude/` 目录会话立即无损恢复。 |

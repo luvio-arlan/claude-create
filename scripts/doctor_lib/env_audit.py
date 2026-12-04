@@ -85,6 +85,28 @@ def _scan_interfaces_unix() -> Dict[str, Any]:
     return {"tun_interfaces": tun_ifaces, "global_ipv6_interfaces": global_ipv6_ifaces}
 
 
+def has_tailscale_dns(resolv_text: str) -> bool:
+    """Detect whether Tailscale MagicDNS (100.100.100.100) overrides system resolvers."""
+    for line in resolv_text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("#") or not stripped:
+            continue
+        parts = stripped.split()
+        if len(parts) >= 2 and parts[0].lower() == "nameserver" and parts[1] == "100.100.100.100":
+            return True
+    return False
+
+
+def _detect_tailscale_dns_unix() -> bool:
+    try:
+        resolv = Path("/etc/resolv.conf")
+        if resolv.is_file():
+            return has_tailscale_dns(resolv.read_text(errors="ignore"))
+    except OSError:
+        return False
+    return False
+
+
 def _scan_shell_env_names(home: Path) -> List[Dict[str, Any]]:
     """Reports ONLY file label, env var name, and line number — never values."""
     warnings: List[Dict[str, Any]] = []
@@ -214,7 +236,7 @@ def run_env_audit(home: Optional[Path] = None) -> Dict[str, Any]:
 
     shield_installed = False
     aegis_installed = False
-    cockpit_installed = False
+    clearpath_installed = False
     unhidden_claude_app = False
     vaulted_claude_app = False
 
@@ -223,12 +245,20 @@ def run_env_audit(home: Optional[Path] = None) -> Dict[str, Any]:
             root / ".local/bin/claude-shield-core"
         ).exists()
         aegis_installed = Path("/Applications/Aegis.app").exists()
-        cockpit_installed = Path("/Applications/Native ISP Cockpit.app").exists()
+        clearpath_installed = (
+            Path("/Applications/Clearpath.app").exists()
+            or Path("/Applications/Native ISP Cockpit.app").exists()
+        )
         unhidden_claude_app = Path("/Applications/Claude.app").exists()
         vaulted_claude_app = (root / ".local/apps/Claude.app").exists()
     elif sys_name == "Windows":
         local_app = Path(os.environ.get("LOCALAPPDATA", str(root / "AppData/Local")))
         shield_installed = (local_app / "Programs/Claude Shield").exists()
+        clearpath_installed = (
+            (local_app / "Clearpath").exists()
+            or (local_app / "Programs/Clearpath").exists()
+            or (local_app / "Native ISP Cockpit").exists()
+        )
 
     claude_cli_path = shutil.which("claude")
     mihomo_sock = None
@@ -239,6 +269,7 @@ def run_env_audit(home: Optional[Path] = None) -> Dict[str, Any]:
 
     loc_lang = locale.getlocale()[0] or os.environ.get("LANG") or "unknown"
     tz_local = _detect_timezone()
+    tailscale_dns = _detect_tailscale_dns_unix() if sys_name in ("Darwin", "Linux") else False
     trace_scan = scan_banned_account_traces(home=home)
 
     findings: List[Dict[str, str]] = []
@@ -261,14 +292,25 @@ def run_env_audit(home: Optional[Path] = None) -> Dict[str, Any]:
                 ),
             }
         )
+    if tailscale_dns:
+        findings.append(
+            {
+                "severity": "warn",
+                "title": "检测到 Tailscale MagicDNS（100.100.100.100）接管系统 DNS",
+                "detail": (
+                    "Tailscale 接管系统 DNS 时，部分域名查询可能绕过 Clash TUN / Fake-IP 导致泄露；"
+                    "请检查 Tailscale DNS 设置（禁用全局 Override local DNS）并复测 ip-audit 确认无 DNS 泄露。"
+                ),
+            }
+        )
     if not shield_installed:
         findings.append(
             {
                 "severity": "warn",
-                "title": "尚未安装 Claude Shield 本地防封套件",
+                "title": "尚未安装 Claude Shield v5.0 本地防封套件",
                 "detail": (
                     "建议安装 https://github.com/luvio-arlan/claude-shield "
-                    "以获得 0ms 断线保护、内核 pf/WFP 防泄露、Aegis 专属浏览器与无感时区锁定。"
+                    "以获得 0ms 断线闸门与近实时出口告警、内核 pf/WFP 防泄露、Aegis 专属浏览器、空间净尘与四端协同保护。"
                 ),
             }
         )
@@ -310,11 +352,12 @@ def run_env_audit(home: Optional[Path] = None) -> Dict[str, Any]:
         "proxies_detected": proxies,
         "tun_interfaces": net["tun_interfaces"],
         "global_ipv6_interfaces": net["global_ipv6_interfaces"],
+        "tailscale_dns_detected": tailscale_dns,
         "mihomo_socket": mihomo_sock,
         "apps": {
             "claude_shield": shield_installed,
             "aegis_browser": aegis_installed,
-            "native_isp_cockpit": cockpit_installed,
+            "clearpath": clearpath_installed,
             "claude_cli": claude_cli_path,
             "claude_desktop_unhidden": unhidden_claude_app,
             "claude_desktop_vaulted": vaulted_claude_app,

@@ -519,20 +519,20 @@ def evaluate_purity(signals: Dict[str, Any]) -> Dict[str, Any]:
     if needs_vps:
         rec = {
             "action": "RECOMMEND_NATIVE_ISP_VPS",
-            "summary": "当前出口不理想，建议自建独享美西原生双 ISP VPS（避开廉价香港/亚太小机），再部署本地防封环境。",
+            "summary": "当前出口不理想，建议按澄径 Clearpath 自建独享美西双 ISP（路线 A 单机或路线 B CN2 GIA 前置 + 双 ISP 落地），再部署本地防封环境。",
             "next_steps": [
-                "按 references/03-network-and-vps.md 与 https://github.com/luvio-arlan/native-isp-vps 部署美西原生双 ISP（9929 / CMIN2 / CN2 GIA + 纯 TCP VLESS+Reality+Vision）",
-                "若存在 DNS/IPv6 泄露，先在代理客户端关闭 IPv6 并开启 Fake-IP + 远程加密 DoH",
-                "出口达标后安装 Claude Shield（https://github.com/luvio-arlan/claude-shield）补齐 0ms 断线保护、内核 pf/WFP 防泄露与 Aegis 浏览器",
+                "按 references/03-network-and-vps.md 与 澄径 Clearpath（https://github.com/luvio-arlan/clearpath）部署路线 A 单机双 ISP 或路线 B 解耦分流（纯 TCP VLESS+Reality+Vision，机房间高丢包自动升 Hysteria 2 Brutal）",
+                "若存在 DNS/IPv6 泄露，先在代理客户端关闭 IPv6、开启 Fake-IP + 远程加密 DoH，并将 GEOSITE,geolocation-!cn 与 Claude 域名置于国内白名单之前",
+                "出口达标后安装 Claude Shield v5.0（https://github.com/luvio-arlan/claude-shield）补齐 0ms 断线闸门与近实时出口告警、内核 pf/WFP 防泄露与 Aegis 浏览器",
             ],
         }
     else:
         rec = {
             "action": "PASS_TO_ENVIRONMENT",
-            "summary": "出口网络底子干净（S/A 级），下一步建议部署本地工作环境隔离（首选 Claude Shield）并核对手机端零泄露。",
+            "summary": "出口网络底子干净（S/A 级），下一步建议部署本地工作环境隔离（首选 Claude Shield v5.0）并核对手机端零泄露。",
             "next_steps": [
-                "安装 Claude Shield（https://github.com/luvio-arlan/claude-shield 或 https://claudeshield.cn/）锁定 0ms 闸门、pf/WFP 防泄露、Aegis 浏览器与无感时区对齐",
-                "如同时在手机端使用 Claude，按 references/05-mobile-leak-defense.md 关闭系统私人 DNS/IPv6 并用 Claude Shield 扫码给手机体检",
+                "安装 Claude Shield v5.0（https://github.com/luvio-arlan/claude-shield 或 https://claudeshield.cn/）锁定 0ms 闸门、近实时出口告警、pf/WFP 防泄露、Aegis 浏览器与无感时区对齐",
+                "如同时在手机端使用 Claude，按 references/05-mobile-leak-defense.md 关闭系统私人 DNS/IPv6，并安装 Claude Shield 手机伴侣或使用电脑端扫码体检",
             ],
         }
     return {"purity_score": final_score, "level": level, "factors": factors, "recommendation": rec}

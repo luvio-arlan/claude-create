@@ -11,6 +11,7 @@ CLAUDE_DOMAINS = (
     "claude.ai",
     "claude.com",
     "claudeusercontent.com",
+    "claudemcpclient.com",
     "clau.de",
 )
 
@@ -18,6 +19,7 @@ GOOGLE_PLAY_CDN_DOMAINS = (
     "gvt1.com",
     "gvt2.com",
     "gvt3.com",
+    "xn--ngstr-lra8j.com",
     "dl.google.com",
     "googleapis.com",
     "googleapis.cn",
@@ -37,11 +39,13 @@ def _flclash_snippet(proxy_group: str) -> str:
     rules += [
         f"DOMAIN-KEYWORD,anthropic,{proxy_group}",
         f"DOMAIN-KEYWORD,claude,{proxy_group}",
-        "# === 3. Google Play 下载 CDN 强走代理（防安卓 5G 下载卡 12%）===",
+        "# === 3. Google Play 下载 CDN 强走代理（防广播 IP 送中卡等待 / 安卓 5G 卡 12%）===",
     ]
     rules += [f"DOMAIN-SUFFIX,{d},{proxy_group}" for d in GOOGLE_PLAY_CDN_DOMAINS]
     rules += [
-        "# === 4. 国内直连（GEOIP 必须带 no-resolve 防本地 DNS 泄露与拖慢）===",
+        "# === 4. 海外域名集排在国内白名单之前（拦住混在国内名单里的海外遥测/统计域名）===",
+        f"GEOSITE,geolocation-!cn,{proxy_group}",
+        "# === 5. 仅纯国内白名单直连，其余一律锁死海外出口（proxy_group 严禁包含 DIRECT）===",
         "DOMAIN-SUFFIX,cn,DIRECT",
         "GEOSITE,CN,DIRECT",
         "GEOIP,PRIVATE,DIRECT,no-resolve",
@@ -82,6 +86,7 @@ rules:
 def _shadowrocket_snippet(proxy_group: str) -> str:
     lines = [
         "# Shadowrocket（iOS 小火箭）防 IPv6 / DNS 泄露配置片段",
+        "# ⚠️ iPhone 防掉线必改：小火箭 → 设置 → 按需求连接 → 打开「始终开启」，并确认「睡眠时断开」保持关闭（防锁屏/切网静默断连裸连）",
         "[General]",
         "ipv6 = false",
         "bypass-system = true",
@@ -156,7 +161,8 @@ def _singbox_snippet(proxy_group: str) -> str:
       {{"tag": "fakeip", "address": "fakeip"}}
     ],
     "rules": [
-      {{"domain_suffix": ["anthropic.com", "claude.ai", "claude.com", "claudeusercontent.com", "clau.de"], "server": "fakeip"}},
+      {{"domain_suffix": ["anthropic.com", "claude.ai", "claude.com", "claudeusercontent.com", "claudemcpclient.com", "clau.de"], "server": "fakeip"}},
+      {{"geosite": "geolocation-!cn", "server": "fakeip"}},
       {{"geosite": "cn", "server": "local"}},
       {{"query_type": ["A", "AAAA"], "server": "fakeip"}}
     ],
@@ -166,8 +172,9 @@ def _singbox_snippet(proxy_group: str) -> str:
   "route": {{
     "rules": [
       {{"protocol": "quic", "outbound": "block"}},
-      {{"domain_suffix": ["anthropic.com", "claude.ai", "claude.com", "claudeusercontent.com", "clau.de"], "outbound": "{proxy_group}"}},
-      {{"domain_suffix": ["gvt1.com", "gvt2.com", "dl.google.com", "googleapis.com", "play.google.com"], "outbound": "{proxy_group}"}},
+      {{"domain_suffix": ["anthropic.com", "claude.ai", "claude.com", "claudeusercontent.com", "claudemcpclient.com", "clau.de"], "outbound": "{proxy_group}"}},
+      {{"domain_suffix": ["gvt1.com", "gvt2.com", "xn--ngstr-lra8j.com", "dl.google.com", "googleapis.com", "googleapis.cn", "play.google.com"], "outbound": "{proxy_group}"}},
+      {{"geosite": "geolocation-!cn", "outbound": "{proxy_group}"}},
       {{"geoip": ["private", "cn"], "outbound": "direct"}}
     ],
     "final": "{proxy_group}"
@@ -216,15 +223,26 @@ def generate_mobile_config(client: str = "all", proxy_group: str = "PROXY") -> D
             ),
         },
         {
-            "step": "4. 对齐手机时区与语言",
-            "detail": "关闭「自动设置时区」手动设为出口城市（如 Los Angeles），首选系统语言设为 English (US)。",
+            "step": "4. 开启 iPhone（iOS）代理「始终开启 / 按需求连接」（防锁屏与切网静默掉线裸连）",
+            "detail": (
+                "Shadowrocket（小火箭）→ 设置 → 按需求连接 → 打开「始终开启」（默认关闭！），"
+                "确认「睡眠时断开」保持关闭，且按需求规则包含蜂窝数据与 Wi-Fi；"
+                "并在 iOS 设置 → 通用 → VPN 与设备管理 → VPN 中确认「按需连接」已开启（Surge/Loon/Stash 同理）。"
+            ),
         },
         {
-            "step": "5. 实测验收零泄露",
+            "step": "5. 安卓 SIM 卡与模拟器红线 + 对齐时区语言",
             "detail": (
-                "首选使用电脑端 Claude Shield「扫码给手机体检」（支持局域网与 check.claudeshield.cn 云端易失中转，"
-                "一次测完出口一致性、4 源纯净度、WebRTC、IPv6、EDNS/ECS DNS 泄露、时区与语言）；"
-                "也可在手机浏览器打开 browserleaks.com/dns 与 ipleak.net 确认无国内 IP / IPv6 / 运营商 DNS。"
+                "安卓端 Claude App 会读取本地 +86 SIM 卡国家码，用安卓走 Google Play 订阅时务必拔掉国内 SIM 卡（纯 Wi-Fi + 代理）且严禁使用安卓模拟器；"
+                "同时关闭「自动设置时区」设为出口城市（如 Los Angeles），首选语言建议设 English (US)。"
+            ),
+        },
+        {
+            "step": "6. 实测验收零泄露（首选 Claude Shield v5.0 手机伴侣 / 电脑扫码体检）",
+            "detail": (
+                "可选安装 Claude Shield v5.0 手机端（Android APK / iOS 17 IPA，不抢 VPN 槽位，支持一键生成保留原有节点的托管配置、三态 IPv6 探针与移动 Aegis 隔离浏览器），"
+                "或直接使用电脑端 Claude Shield「扫码给手机体检」（支持局域网与 check.claudeshield.cn 云端易失中转，一次测完 9 项指标）；"
+                "亦可配合 browserleaks.com/dns 与 ipleak.net 交叉验真。"
             ),
         },
     ]

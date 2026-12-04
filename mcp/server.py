@@ -32,7 +32,7 @@ TOOLS: List[Dict[str, Any]] = [
         "description": (
             "Run 4-source Huber-IRLS IP purity audit (Scamalytics/ProxyCheck/IPQuery/IPPure) + "
             "EDNS/ECS DNS leak + IPv6 leak + claude.ai/cdn-cgi/trace + timezone alignment. "
-            "Returns honest S/A/B/C/F grade and routes unsuitable exits to self-hosted Dual-ISP VPS (native-isp-vps)."
+            "Returns honest S/A/B/C/F grade and routes unsuitable exits to self-hosted Dual-ISP VPS (Clearpath / luvio-arlan/clearpath)."
         ),
         "inputSchema": {
             "type": "object",
@@ -55,8 +55,8 @@ TOOLS: List[Dict[str, Any]] = [
     {
         "name": "claude_env_audit",
         "description": (
-            "Read-only audit of local proxy ports, TUN interfaces, global IPv6 interfaces, timezone/locale, "
-            "Claude Shield/Aegis/CLI/Desktop installation state, and banned-account residue (never reads secret values)."
+            "Read-only audit of local proxy ports, TUN interfaces, global IPv6 interfaces, Tailscale MagicDNS override, "
+            "timezone/locale, Claude Shield/Aegis/Clearpath/CLI/Desktop installation state, and banned-account residue (never reads secret values)."
         ),
         "inputSchema": {"type": "object", "properties": {}},
     },
@@ -85,25 +85,25 @@ TOOLS: List[Dict[str, Any]] = [
     {
         "name": "claude_readiness_audit",
         "description": (
-            "Score a user's 5-Pillar Claude setup (Account, Overseas Identity, Payment [Google Pay recommended], "
-            "Network, Work Environment) plus Maintenance Red-Lines (OAuth proxy ban, sharing, uncleaned prior ban) "
+            "Score a user's 5-Pillar Claude setup (Account, Overseas Identity, Payment [Google Pay / US App Store IAP], "
+            "Network [Dual-ISP / Clearpath Route B], Work Environment) plus Maintenance Red-Lines (OAuth proxy ban, sharing, uncleaned prior ban) "
             "and return the limiting bottleneck with an ordered remediation plan."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
-                "email_type": {"type": "string", "description": "gmail | outlook | cn_mail | temp"},
+                "email_type": {"type": "string", "description": "gmail | outlook | proton | tuta | cn_mail | temp"},
                 "account_age_months": {"type": "integer", "description": "Account age in months (>=12 recommended)"},
                 "has_purchase_history": {"type": "boolean"},
                 "regular_username": {"type": "boolean"},
                 "phone_type": {"type": "string", "description": "overseas_real | voip | google_voice | sms_pool | cn"},
                 "payment_method": {
                     "type": "string",
-                    "description": "google_pay_physical | apple_iap | stripe_physical | virtual_card | cn_card | reseller",
+                    "description": "google_pay_physical | apple_iap | apple_iap_giftcard | stripe_physical | virtual_card | cn_card | reseller",
                 },
                 "ip_type": {
                     "type": "string",
-                    "description": "dual_isp | residential | idc | airport | cheap_hk | tor",
+                    "description": "dual_isp | route_b_decoupled | residential | idc | broadcast_ip_direct | airport | cheap_hk | tor",
                 },
                 "work_env": {
                     "type": "string",
@@ -121,8 +121,8 @@ TOOLS: List[Dict[str, Any]] = [
     {
         "name": "claude_install_blueprint",
         "description": (
-            "Return OS-matched installation & deployment blueprints for Claude Shield (macOS/Windows/Linux), "
-            "Native ISP VPS (luvio-arlan/native-isp-vps), and isolation route comparisons."
+            "Return OS-matched installation & deployment blueprints for Claude Shield v5.0 (macOS/Windows/Android/iOS/Linux), "
+            "Clearpath v0.5+ (Route A/B, luvio-arlan/clearpath), and isolation route comparisons."
         ),
         "inputSchema": {
             "type": "object",

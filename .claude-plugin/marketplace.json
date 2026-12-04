@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "claude-create",
-      "description": "中国大陆 Claude 订阅工程师与全链路防封专家：五维体检、4 源 IP/DNS/IPv6 实测、Google Pay 支付避坑、手机防泄露与自建 VPS / Claude Shield 协同。",
+      "description": "中国大陆 Claude 订阅工程师与全链路防封专家：五维体检、4 源 IP/DNS/IPv6/Tailscale 实测、Google Pay & 美区 App Store 双支付攻略、手机防泄露、原生多号切换与 Clearpath / Claude Shield v5.0 协同。",
       "source": "./",
       "category": "productivity"
     }

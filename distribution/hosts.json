@@ -1,10 +1,10 @@
 {
   "name": "claude-create",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "luvio-arlan",
   "repository": "https://github.com/luvio-arlan/claude-create",
   "license": "MIT",
-  "description": "中国大陆 Claude 订阅工程师与全链路防封专家：Universal Agent Skill + 零依赖 CLI & stdio MCP Server（五维评估、4 源 IP/DNS/IPv6 体检、Google Pay 支付指南、手机防泄露、无缝衔接 native-isp-vps 与 Claude Shield）。",
+  "description": "中国大陆 Claude 订阅工程师与全链路防封专家：Universal Agent Skill + 零依赖 CLI & stdio MCP Server（五维评估、4 源 IP/DNS/IPv6 体检、Google Pay & 美区 App Store 双支付攻略、手机防泄露、无缝衔接澄径 Clearpath 与 Claude Shield v5.0 四端套件）。",
   "skills": [
     "."
   ],

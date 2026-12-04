@@ -9,7 +9,7 @@ from .purity import risk_level_for
 PILLAR_LABELS = {
     "account": "1. 干净稳定的账号",
     "identity": "2. 海外身份与手机号",
-    "payment": "3. 海外实体银行支付（首选 Google Pay）",
+    "payment": "3. 应用商店内购与合规支付（Google Pay / 美区 App Store）",
     "network": "4. 干净独享网络（原生双 ISP / 家宽）",
     "environment": "5. 工作环境隔离（防泄露 / 时区 / 语言）",
     "habits": "6. 后期养护与违规禁区",
@@ -70,6 +70,15 @@ def evaluate_readiness(profile: Dict[str, Any]) -> Dict[str, Any]:
             cap_to=35,
             ref="references/01-account-and-identity.md",
             action="更换为 1 年以上有真实使用与消费记录的 Gmail / Outlook 老号（ID 规则自然，避免乱码串）",
+        )
+    elif email_type in ("proton", "protonmail", "tuta"):
+        add(
+            "account",
+            "good",
+            f"合规海外加密邮箱（{email_type}）",
+            "无干净 Gmail/Outlook 老号时优选 Proton / Tuta：自带拦截邮件追踪像素（Sendgrid / mail.anthropic.com），注册时须在隔离窗口手填邮箱并右键复制恢复验证链。",
+            0,
+            ref="references/01-account-and-identity.md",
         )
     elif email_type in ("qq", "163", "126", "sina", "cn_mail"):
         add(
@@ -171,13 +180,22 @@ def evaluate_readiness(profile: Dict[str, Any]) -> Dict[str, Any]:
             ref="references/02-payment-google-pay.md",
             action="条件允许优先升级为「海外实体银行卡 + Google Pay + 美国免税州（OR/DE）账单地址」",
         )
-    elif payment in ("stripe_physical", "apple_iap"):
+    elif payment in ("apple_iap", "apple_iap_giftcard"):
         add(
             "payment",
             "good",
-            f"合规支付渠道（{payment}）",
-            "海外实体卡直刷需确保卡/账单/IP 区域一致且余额预留 $21+；Apple IAP 稳妥但高阶套餐可能有商店溢价。综合最推荐 Google Pay + 海外实体卡。",
-            2 if payment == "stripe_physical" else 0,
+            "合规美区 App Store 内购（无海外银行卡首选）",
+            "iOS 沙盒不暴露国内 +86 SIM 卡，支付宝 Pockyshop / SEAGM 正规礼品卡即可完成；牢记免税州账单、1 对 1 绑定、首日先开 $20 月付 Pro 防苹果 72h 风控。",
+            0,
+            ref="references/02-payment-google-pay.md",
+        )
+    elif payment == "stripe_physical":
+        add(
+            "payment",
+            "warn",
+            "网页端 Stripe 直刷海外实体卡（风控较严）",
+            "近期网页端直刷更容易触发 KYC 且封号难退款，发卡国/账单/IP 须严丝合缝且切忌连点 Subscribe；如条件允许优先走 Google Play 或美区 App Store 内购。",
+            6,
             ref="references/02-payment-google-pay.md",
         )
 
@@ -192,7 +210,7 @@ def evaluate_readiness(profile: Dict[str, Any]) -> Dict[str, Any]:
             35,
             cap_to=30,
             ref="references/03-network-and-vps.md",
-            action="立刻停用共享机场登录 Claude，通过 https://github.com/luvio-arlan/native-isp-vps 自建独享美西原生双 ISP VPS",
+            action="立刻停用共享机场登录 Claude，通过 澄径 Clearpath（https://github.com/luvio-arlan/clearpath）自建独享美西原生双 ISP VPS",
         )
     elif ip_type in ("cheap_hk", "hk_apac_small"):
         add(
@@ -205,6 +223,17 @@ def evaluate_readiness(profile: Dict[str, Any]) -> Dict[str, Any]:
             ref="references/03-network-and-vps.md",
             action="弃用廉价香港/亚太小机，回归「单台美西原生双 ISP（9929/CMIN2/CN2 GIA）+ 纯 TCP Reality Vision」打天下",
         )
+    elif ip_type in ("broadcast_ip_direct", "broadcast"):
+        add(
+            "network",
+            "critical",
+            "广播 IP 裸连高风控 AI 与 Google Play",
+            "高速 CN2 GIA 线路机常见广播 IP，极易触发 Google Play 送中卡等待或 AI 风控；应按 Clearpath 路线 B 后端接干净美西双 ISP 纯落地。",
+            28,
+            cap_to=45,
+            ref="references/03-network-and-vps.md",
+            action="按 澄径 Clearpath（https://github.com/luvio-arlan/clearpath）路线 B 配置服务端解耦分流：大流量直出前置机，仅 Google/AI/1.1.1.1 死锁走干净双 ISP 落地",
+        )
     elif ip_type in ("idc", "datacenter", "cloud_vps"):
         add(
             "network",
@@ -213,7 +242,7 @@ def evaluate_readiness(profile: Dict[str, Any]) -> Dict[str, Any]:
             "云机房 ASN 易弹 Cloudflare Turnstile 验证或被风控加权，长期主力建议升级原生双 ISP / 静态住宅 IP。",
             18,
             ref="references/03-network-and-vps.md",
-            action="运行 `claude_doctor.py ip-audit` 实测 4 源纯净度；若低于 A 级，按 native-isp-vps 升级美西原生双 ISP",
+            action="运行 `claude_doctor.py ip-audit` 实测 4 源纯净度；若低于 A 级，按 澄径 Clearpath（https://github.com/luvio-arlan/clearpath）升级美西原生双 ISP",
         )
 
     if profile.get("dns_leak"):
@@ -337,25 +366,25 @@ def evaluate_readiness(profile: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def build_install_blueprint(target_os: str = "macos") -> Dict[str, Any]:
-    """Returns exact installation blueprints for Claude Shield, Native ISP VPS & isolation routes."""
+    """Returns exact installation blueprints for Claude Shield, Clearpath & isolation routes."""
     os_key = target_os.strip().lower()
     if os_key in ("mac", "darwin", "macos"):
         shield_steps = [
-            "前往 https://github.com/luvio-arlan/claude-shield/releases/latest 或 https://claudeshield.cn/ 下载最新 macOS Apple Silicon `.dmg`（如 `Claude-Shield-v4.5.8-macOS-arm64.dmg`）",
+            "前往 https://github.com/luvio-arlan/claude-shield/releases/latest 或 https://claudeshield.cn/ 下载最新 macOS Apple Silicon `.dmg`（v5.0+，如 `Claude-Shield-v5.0.7-macOS-arm64.dmg`），或直接运行 `claude_doctor.py install-shield --apply` 自动 SHA-256 校验安装",
             "拖入 `/Applications`（内嵌 Aegis 原生 WebKit 浏览器会自动同步）",
             "开源本地签名首次打开放行一次：`xattr -cr \"/Applications/Claude Shield.app\"`",
-            "按 5 步引导向导完成：前置空间净尘（若曾封号）→ 自动识别代理端口（Clash Verge Rev 7897 / ClashX 7890 / Surge 6152）与时区 → 开启内核级 `pf` 防泄露 + 原版 Claude 图标隐藏 + Aegis 登录接管",
-            "在控制台点击「扫码给手机体检」一次性验证手机出口、与电脑同出口、WebRTC、IPv6、EDNS/ECS DNS 泄露、时区与语言",
+            "按 5 步引导向导完成：可选空间净尘（带二次确认，仅限旧号被封换新）→ 自动识别代理端口（7897 / 7890 / 6152）与出口时区 → 开启 0ms 闸门 + 近实时出口告警 + 内核级 `pf` 防泄露 + 原版图标隐藏 + Aegis 登录接管",
+            "手机端可选安装 Claude Shield v5.0 移动伴侣（Android `.apk` / iOS 17 未签名 `.ipa`），或直接在控制台点击「扫码给手机体检」一次性验证 9 项指标",
         ]
     elif os_key in ("win", "windows", "win64"):
         shield_steps = [
-            "前往 https://github.com/luvio-arlan/claude-shield/releases/latest 下载最新 Windows x64 `Setup.exe`（自动安装应用、Win32/WebView2 Aegis 与 `ClaudeShieldFirewall` 原生 WFP 系统服务）",
+            "前往 https://github.com/luvio-arlan/claude-shield/releases/latest 下载最新 Windows x64 `Setup.exe`（v5.0+，自动安装应用、Win32/WebView2 Aegis 与 `ClaudeShieldFirewall` 原生 WFP 服务，另有便携 `.zip`）",
             "首次运行如遇 Windows SmartScreen 提示，点「更多信息 → 仍要运行」",
-            "跟随 5 步引导向导完成代理端口探测、空间净尘与 WFP 内核防泄露部署",
+            "跟随 5 步引导向导完成代理端口探测、空间净尘（按需）、近实时出口告警与 WFP 内核防泄露部署",
         ]
     else:
         shield_steps = [
-            "Linux 桌面暂未提供 Claude Shield 原生安装包，推荐路线：① 代理客户端关闭 IPv6 + Fake-IP + 远程加密 DoH + 防泄露分流；② 隔离浏览器容器或本地轻量沙盒（如 Claude Cage / Bubblewrap）锁定 TZ 与 en-US；③ 或直接使用海外干净双 ISP VPS + Remote SSH + tmux。",
+            "Linux 桌面暂未提供 Claude Shield 原生安装包，推荐路线：① 代理客户端配「纯国内白名单直连 + GEOSITE,geolocation-!cn 前置 + 无 DIRECT 回落 + Fake-IP + 禁 IPv6」；② 隔离浏览器（修正无假噪音参数）或轻量沙盒（Claude Cage / Bubblewrap）锁定 TZ（或宿主机改 Asia/Taipei）与 en-US；③ 或使用海外干净双 ISP VPS + Remote SSH + tmux。",
         ]
 
     return {
@@ -364,17 +393,21 @@ def build_install_blueprint(target_os: str = "macos") -> Dict[str, Any]:
         "ecosystem": {
             "claude_create": {
                 "repo": "https://github.com/luvio-arlan/claude-create",
-                "role": "总控订阅与防封专家 Skill + MCP（五维评估、4 源 IP/DNS/IPv6 体检、Google Pay 指南、手机防泄露、养号与红线）",
+                "role": "总控订阅与防封专家 Skill + MCP（五维评估、4 源 IP/DNS/IPv6 体检、Google Pay & 美区 App Store 双支付攻略、手机防泄露、多号原生切换与封号申诉退款 SOP）",
             },
-            "native_isp_vps": {
-                "repo": "https://github.com/luvio-arlan/native-isp-vps",
-                "role": "独享美西原生双 ISP VPS 全自动部署 Skill + 本地领航看板（纯 TCP VLESS+Reality+Vision + BBR/FQ + 万能订阅 + Wi-Fi 零风控调优）",
-                "install_skill": "git clone https://github.com/luvio-arlan/native-isp-vps.git",
+            "clearpath": {
+                "repo": "https://github.com/luvio-arlan/clearpath",
+                "role": "澄径 Clearpath v0.5+：路线 A 单机双 ISP / 路线 B 服务端解耦分流（CN2 GIA 前置 + 双 ISP 落地 + 机房间高丢包自动 Hysteria 2 Brutal）· 跨平台原生桌面领航看板（Zero VPS Agent）· Wi-Fi 零风控医生 · 独享 IP 科学养护雷达（零刷量反噬）",
+                "install_skill": "git clone https://github.com/luvio-arlan/clearpath.git",
             },
             "claude_shield": {
                 "repo": "https://github.com/luvio-arlan/claude-shield",
                 "website": "https://claudeshield.cn/",
-                "role": "macOS / Windows 原生零损耗三端防封安全套件（0ms TCP RST 闸门 + pf/WFP 防泄露 + Aegis 专属浏览器 + 空间净尘 + 多身份空间 + 手机扫码体检）",
+                "role": "Claude Shield v5.0（macOS · Windows · Android · iOS 四端）：Rust 0ms 断线闸门 + 近实时出口告警与先冻后验 + 内核 pf/WFP 防泄露 + Aegis 专属浏览器（零 JS 注入）+ 空间净尘（二次确认）+ 多身份空间 + 手机伴侣一键配置与扫码体检",
+                "mobile_assets": {
+                    "android_apk": "https://github.com/luvio-arlan/claude-shield/releases/latest/download/Claude-Shield-Android.apk",
+                    "ios_unsigned_ipa": "https://github.com/luvio-arlan/claude-shield/releases/latest/download/Claude-Shield-iOS-unsigned.ipa",
+                },
                 "steps": shield_steps,
             },
             "alternatives": {

@@ -4,7 +4,7 @@ set -eu
 REPO_SLUG="luvio-arlan/claude-create"
 REPO_URL="https://github.com/${REPO_SLUG}.git"
 SKILL_NAME="claude-create"
-VERSION="1.1.0"
+VERSION="1.2.0"
 
 MODE="global"
 PROJECT_DIR="."

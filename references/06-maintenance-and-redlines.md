@@ -1,93 +1,107 @@
-# 后期养号习惯、七大违规禁区与封号换号净尘 SOP
+# 后期养号、原生多号切换、八大红线与封号申诉退款净尘 SOP
 
-> **核心心法**：注册与订阅成功只是「起跑线」，决定账号能否稳用 1 年以上的关键在于**长期的行为一致性**与**绝不触碰 Anthropic 的高压违规红线**。
+> **AI Agent 速读导引（SSOT · 长期养号、多号安全切换、违规红线与封号全流程止损）**
+> - **唯一职责**：黄金冷启动养号、官方原生 `claude setup-token` 多号安全切换（区分反代陷阱）、八大绝对红线、封号后精确顺序（**停续费 → 去 AI 味申诉 → 拒后退款 → 空间净尘与换新重开**）。
+> - **分工边界**：Google Play / Apple App Store 具体退款路径与人工复议话术详见 [02-payment-google-pay.md](./02-payment-google-pay.md)（零重复引用）。
 
 ---
 
 ## 一、后期黄金养号习惯（让账号越用越稳）
 
-1. **新号 / 新订阅「黄金 3–7 天」冷启动法则**
-   - 刚注册或刚开通 Pro / Max 的前 3–7 天属于高危行为观察期。
-   - **切忌**：落地 5 分钟内秒充 Max 20x 并立刻开多个终端窗口跑自动化长脚本狂刷额度。
-   - **正确节奏**：前 3 天像真实人类一样每天进行 5–15 轮自然问答与正常代码编写，让行为画像（Behavior Profile）与付费信任度自然阶梯增长。
-2. **保护主力号的「长保活信任态」**
-   - 主力号最稳的状态是**固定独享 IP + 长期稳定在线会话 + 稳定 `cf_clearance`**。
-   - **不要动不动清 Cookie 退出重登**——反复冷启动、高频过 Cloudflare Turnstile 反而会拉高风控异常分。
-3. **单一固定出口原则**
-   - 为主力账号长期锁定**同一国家、同一枚独享双 ISP IP**；非必要不换机、不换套餐、绝不跨国漂移。
-   - 如使用 Claude Shield，开启**开机自启雷达 + 每日自动巡检**，仅在必要故障时启用「同地区换节点」，且定期扫一次手机体检。
-4. **重要资产本地化留底**
-   - 任何云端订阅账号都存在不可控政策波动，重要项目代码、提示词、`CLAUDE.md`、Skills 与关键讨论务必随时保存在本地 Git 仓库，切勿把全部工作成果只留在网页聊天记录里。
+1. **新号 / 新订阅「黄金 3–7 天」阶梯冷启动**：
+   - 首日先开 `$20` 月付 Pro，像真实开发者一样每天 5–15 轮自然问答/写码，满 24h 后再按需升 Max / Ultra；切忌落地 5 分钟秒充顶配并开多窗口脚本狂刷。
+2. **保护主力号的长保活信任态**：
+   - 主力号最稳的状态是 **固定独享出口 + 长期在线会话 + 稳定 `cf_clearance`**；不要动不动清 Cookie 退出重登。
+3. **多设备共用唯一前提**：
+   - MacBook / Mac mini / 手机同时登录同一账号完全可行，前提是**所有设备 100% 锁定同一固定海外出口 IP 与同一套防漏逻辑**；一台走美国、一台走新加坡或裸连会直接触发风控。
+4. **本地资产留底**：
+   - 重要代码、提示词、`CLAUDE.md`、`skills/` 始终维护在本地 Git 仓库，不把核心成果仅存于网页聊天记录。
 
 ---
 
-## 二、七大绝对违规禁区（2025–2026 实战红线清单）
+## 二、单机多号安全切换：原生 `claude setup-token`（严禁反代池！）
 
-以下 7 条每一条都有大量真实封号血泪案例，**触碰即高概率秒封或全链连坐**：
+若手里有 2–3 个正经订阅号需要轮换跑 Claude Code，**最安全且官方原生的方案是 `claude setup-token` 长效 Token 直连切换**（绝非本地反代）：
 
-### 红线 1 ❌ 将 Pro / Max 消费者订阅的 OAuth Token 接入第三方壳子或 API 中转（2026 头号重灾区！）
-- **官方硬性条款**：Anthropic 已在法律合规文档中明确划定红线——消费者订阅（Free / Pro / Max）的 OAuth 凭据**仅限用于官方 `claude.ai`、官方 Claude Desktop 与未修改的官方 `Claude Code CLI`**。
-- **严禁行为**：提取 OAuth Token 塞进第三方 Agent 框架、开源套壳客户端、IDE 逆向插件或本地「订阅转 `/v1/messages` API 代理」跑 24/7 自动化负载（俗称订阅套利）。
-- **合规替代**：第三方 Agent / 自动化脚本 / 多框架并发，请老老实实使用 Anthropic Console 的**按量付费官方 API Key**。
-
-### 红线 2 ❌ 多人拼车 / 合租 / 账号外借
-- 消费者条款严格限定**单人独享**。多个不同 IP、不同设备指纹、不同时区同时并发访问同一账号，会被风控算法以最高优先级判定为倒卖拼车并「一锅端」全封。
-- **区分概念**：亲友 2–3 人可以**共用一台干净的双 ISP VPS**（类似一家人连同一个路由器），但**绝对不能共用同一个 Claude 账号**！
-
-### 红线 3 ❌ 在未防泄露的国内网络 / 手机日常邮箱里直接点开 Anthropic 系统邮件
-- 官方发送的登录验证、账单通知、安全提醒邮件中常含**远程追踪像素（Tracking Pixel）或带参外链**。
-- 在国内 Wi-Fi/5G 下用手机自带邮箱 App 或宿主机未隔离浏览器点开，会瞬间把你的**真实中国大陆 IP** 回传给风控日志。
-- **正解**：查看或点击任何 Anthropic 邮件链接，一律在**挂好防泄露代理的隔离浏览器（如 Aegis）**中打开。
-
-### 红线 4 ❌ 在同一出口 IP 下「原地清空浏览器」反复轮登多个账号
-- 不少人为了图省事，在同一个浏览器里“清 Cookie → 登 B 号 → 清 Cookie → 重登主力 A 号”。
-- 在 Anthropic / Cloudflare 反欺诈眼里，**同一 IP + 同一设备指纹下 Cookie 反复归零并轮换多号**，高度吻合**批量养号池与封号逃逸（Ban Evasion）**，且会彻底毁掉主力号的长保活信任态，一旦 B 号出事主力 A 号直接连坐！
-- **正解**：
-  - **长期双号**：必须走「**独立干净 IP + Claude Shield 独立身份空间**」（物理隔离 Cookie、Desktop 目录、`CLAUDE_CONFIG_DIR` 与节点）；
-  - **极偶尔临时登另一个正经号**（且只有 1 条干净家宽/双 ISP）：绝不清空主力容器，使用 **Aegis 无痕窗口（`⇧⌘N`）**，不踢掉主力号、关窗即毁，且**严禁把高危野号/白板小号与主力号放同 IP**！
-
-### 红线 5 ❌ 高频跨国跳节点 & 公共机场混跑
-- 上午美国、下午日本、晚上新加坡，或机场自动 `url-test` / `load-balance` 在不同国家节点之间漂移，直接触发异常登录拦截。
-
-### 红线 6 ❌ 24/7 非人类极限压测、改包外挂与敏感违规内容
-- 不要写死循环脚本全天候满载压榨固定订阅额度；不要篡改官方客户端二进制（`app.asar`）或拦截篡改请求头（纯前端视觉皮肤类虽风险偏低但也非绝对零风险，谨慎评估）；不要在对话中提交恶意爬虫、攻击逆向、违法合规敏感内容或大量涉敏公司内部机密文档。
-
-### 红线 7 ❌ 旧号被封后不净尘、不换外部 4 项就直接在原环境重开新号
-- 原地重注几乎 100% 触发 **Ban Evasion（规避封禁）连环秒封**，新买的卡和新邮箱一起搭进去。
+### 1. 签发与配置步骤
+1. **分别在各号独立隔离浏览器授权**：终端执行 `claude setup-token` → 把生成的授权链接粘入对应账号的 **Aegis / 隔离浏览器**点 `Authorize` → 将授权码粘回终端获得 1 年期长效 Token（前缀 `sk-ant-oat01-`）。
+2. **写入 `~/.claude/settings.json`（修 1M 长上下文报错）**：
+   - `setup-token` 仅具备纯推理权限、不含读取账号资料（`user:profile`）权限，若只填 Token，切换 1M 长上下文模型时本地会因读不到订阅档位报 `not available`。
+   - **正确写法**：备用 Token 放在 JSON **最外层**（严禁放进 `env` 暴露给子进程），`env` 内同步补齐 `CLAUDE_CODE_SUBSCRIPTION_TYPE`（`pro` 或 `max`）与 `CLAUDE_CODE_RATE_LIMIT_TIER`（Max 20x/Ultra 填 `default_claude_max_20x`）：
+   ```json
+   {
+     "_ACCOUNT_1": "sk-ant-oat01-<TOKEN_1>",
+     "_ACCOUNT_2": "sk-ant-oat01-<TOKEN_2>",
+     "env": {
+       "CLAUDE_CODE_OAUTH_TOKEN": "sk-ant-oat01-<ACTIVE_TOKEN>",
+       "CLAUDE_CODE_SUBSCRIPTION_TYPE": "max",
+       "CLAUDE_CODE_RATE_LIMIT_TIER": "default_claude_max_20x"
+     }
+   }
+   ```
+3. **切换与查额度 3 个细节**：
+   - **改完配置必须重开终端**（已有会话只在启动时读一次配置）；切完敲 `/status` 显示旧缓存邮箱属正常，实际请求已走新 Token。
+   - **原生可视化切换**：可使用开源 `CC Switch` 建官方直连档切换（本质只改写本地 `settings.json`，不拦截请求）；**务必区分**——严禁启用其第三方反代网关模式或 `Claude-3p` 混用！
+   - **查实时额度**：因 `setup-token` 无 `user:profile` 权限，终端 `/usage` 与第三方查额度插件会报 `403`；直接切到对应账号的隔离浏览器看 `https://claude.ai/settings/usage` 最准且零多余探测。
+   - **严禁使用 CLIProxyAPI（CPA）/ EasyCLIProxyAPI / sub2api**：此类工具在本地起反代服务伪造请求头与模拟 TLS 握手，不仅官方明令禁止，客户端一升级特征失配即封。
 
 ---
 
-## 三、旧号被封后的 4 步止损与「空间净尘」换号 SOP
+## 三、八大绝对违规禁区（2025–2026 高压红线）
 
-如果不幸遭遇账号限制或封禁，**冷静按顺序执行以下 4 步**，绝不病急乱投医：
+1. **❌ Pro / Max 消费者 OAuth 接入第三方反代池 / 壳子（头号雷区）**：官方条款明确消费者 OAuth 仅限官方 `claude.ai`、Desktop 与未修改的官方 `Claude Code CLI`。即便把请求头伪装得一模一样，**后台行为分类器**也能一眼识破多项目并发上下文直接永封甚至连坐支付 Apple ID。第三方框架/自动化请老实走官方按量 **API Key**。
+2. **❌ 触发「反蒸馏行为分类器」极端突刺**：禁止在额度快重置前写自动脚本卡点猛刷，禁止一口气灌入上百本书连续数小时洗数据；单号用量到 **~95%** 即可优雅收手或切号。
+3. **❌ 主力号跑逆向工程 / 脱壳破解 / 安全渗透测试**：哪怕分析自家公司固件找 Bug，在 Anthropic 安全模型中也属高危红线，近期大量老号因此直接永封且申诉无望。
+4. **❌ 多人拼车 / 合租 / 接入公司群机器人**：消费者条款严限单人独享，多 IP 多设备并发即一锅端。（注：可控亲友各自独立账号共用干净双 ISP VPS ≠ 共用账号。）
+5. **❌ 让正在登录的 Claude Code 自己改代理配置或清理自己**：重启代理闪断 1 秒即用国内真实 IP 发包；让它清理自己时退出写回内存旧状态（等于白清），还会发出新旧混杂身份信号。
+6. **❌ 在国内裸连邮箱直接点开 Anthropic 追踪邮件**：验证/账单邮件含 `Sendgrid` / `mail.anthropic.com` 追踪像素，点开瞬间回传真实国内 IP；一律在固定海外隔离浏览器（或 Proton 屏蔽追踪器）中打开。
+7. **❌ 同 IP 原地反复「清 Cookie 轮登多号」与跨国跳 IP**：同一 IP + 指纹反复归零 Cookie 轮登高度吻合批量养号/封号逃逸；长期多号须走 **Claude Shield 独立身份空间 + 独立出口**（极偶尔临时登正经号仅用 Aegis 无痕窗口 `⇧⌘N` 绝不清空主力容器）。
+8. **❌ 旧号被封后不清本机残留 / 不换绑定商店号就原地重注，或新号执行 `claude --resume`**：必触 Ban Evasion 连环秒封。
 
-### Step 1 · 1 分钟内止损停扣费
-- 如果你是通过 **Google Play** 或 **Apple App Store** 订阅的，**立刻进入应用商店取消自动续费**（Claude 封号不会帮你停自动续费！）。
+---
 
-### Step 2 · 走正确渠道追回退款
-- **Google Play**：48 小时内自助点「申请退款」；超过 48 小时留好封号截图向 Google Play 客服申诉退款（成功率远高于 Anthropic 官网）。
-- **Stripe 网页直充**：联系 `support@anthropic.com` 或通过 `claude.ai/restricted` 表单附订单收据号与卡号后四位请求退回未用周期。
+## 四、旧号被封后的 4 步精准止损与换号 SOP
 
-### Step 3 · 理性评估官方申诉（最多 1 次）
-- 若确属误封且账号价值高，在防泄露隔离环境下提交 **1 次** 简明诚恳的英文申诉（说明独立开发者正常编码使用，无共享无违规）；若被拒或属于强地区/KYC 策略封禁，果断止损，不要反复纠缠。
+> [!IMPORTANT]
+> **顺序铁律：第 1 分钟停续费 → 先去 AI 味申诉 → 申诉被拒再退款 → 净尘换新重开！**
+> 关闭自动续费不影响申诉；但**一旦先发起退款，哪怕原本能解封也会被彻底锁死**，且苹果大额退款可能顺带封禁该美区 Apple ID。
 
-### Step 4 · 换新号铁律：「本机空间净尘（必要条件）+ 外部 4 项换新（充分条件）」
+### Step 1 · 第 1 分钟先关应用商店自动续费（防下月扣冤枉钱）
+Claude 封号**不会**帮你关闭 Google Play / Apple App Store 的自动续费！立刻进入商店订阅管理取消 Claude 自动续费。
 
-> ⚠️ **只清电脑不换 IP/卡/手机号，一样秒封；只换 IP/卡不清电脑残留，照样连坐！必须两头同时做齐。**
+### Step 2 · 若属误封（非反代/逆向铁证），在原隔离环境提交 1 次去 AI 味申诉
+- **必须遵守 3 点**：① 在**原注册隔离浏览器 + 原固定海外出口 IP** 打开申诉表单（`claude.ai/restricted` 或邮件 Appeal 链，严禁国内裸连）；② 问题分类选 **`Other`**；③ **去除刻板 AI 公文味**，简明诚恳提交 **1 次** 后静等 24–48h（收到 `Your account has been reinstated` 即解封）。
+- **可复用英文申诉模板（按实微调，勿生硬照搬）**：
+```text
+Hi Anthropic Support Team,
 
-#### A. 本机 4 大残留面彻底净化
-首选直接使用 **Claude Shield 内置「空间净尘（Space Purify）」**（支持 5 步首次引导前置净尘与「身份空间 → 净尘换新」双入口，6 工序崩溃安全事务 + 二次独立复检零造假，**且自动无损保鲜你的 `CLAUDE.md`、`skills/`、`commands/`、`agents/`**），也可先运行 `python3 scripts/claude_doctor.py env-audit` 只读扫描确认以下 4 面是否清零：
+My Claude account (<your-email>) was suddenly disabled while I was working on my regular coding and writing tasks.
 
-1. **浏览器层**：彻底销毁旧容器的 Cookie、`localStorage`、`IndexedDB`、`cf_clearance` 以及旧 Google / Apple 登录态（Aegis 会先轮换全新 `store_uuid` 再静默销毁旧 WebKit 存储）。
-2. **Claude Desktop 层**：清理 `~/Library/Application Support/Claude/`（Windows 为 `%APPDATA%\Claude`）、缓存、`HTTPStorages`、偏好 plist 与 Saved State。
-3. **Claude Code CLI 层**：清理 `~/.claude.json` 中的 `userID`、`oauthAccount`、`cachedStatsigGates`、`firstStartTime` 等身份锚点，**保留 `CLAUDE.md`/`skills/`/`commands/`/`agents/`**；核查 `~/.zshrc` 等 Shell 配置中是否残留旧 `ANTHROPIC_API_KEY` / `CLAUDE_CODE_OAUTH_TOKEN`。
-4. **系统钥匙串层（最容易漏掉！）**：macOS 钥匙串里的 **`Claude Code-credentials`** 与 **`Claude Safe Storage`** 必须一并清理——**只删 `~/.claude/` 不清钥匙串，CLI 会把旧 OAuth 凭据读回来直接串号！**
+I am a paying <Pro / Max> subscriber via <Apple App Store / Google Play> and moved my daily development workflow to Claude and Claude Code. This account is used strictly by myself for legitimate software development. I have never shared my account, never used third-party reverse proxies or API pooling, and never engaged in scraping, distillation, or any Terms of Service violations.
 
-#### B. 外部 4 项硬关联全部换新（缺一不可）
+Getting locked out right after paying is really frustrating. Could a human reviewer please review my account logs and consider reinstating my account? Thank you for your time.
+```
 
-| 外部维度 | 绝对禁止 | 必须换新标准 |
-| :--- | :--- | :--- |
-| **出口 IP** | 复用刚被封过号的旧 IP | 更换为全新干净的独享美西双 ISP / 静态住宅 IP（先用 `claude_doctor.py ip-audit` 测到 S/A 级） |
-| **注册邮箱与登录账号** | 复用被封邮箱或同容器旧 Google/Apple 会话 | 全新干净、规则 ID 的老号主流邮箱（Gmail / Outlook） |
-| **支付方式** | 复用刚被封过号/被 Stripe 拉黑的卡或同一 Google Play 账号 | 更换从未关联过封号的 Google 账号 + 合规海外实体银行卡（优先 Google Pay） |
-| **验证手机号** | 复用旧手机号或廉价接码号段 | 全新、合规支持地区的海外实体 SIM / 合规 eSIM |
+### Step 3 · 确认申诉被拒 / 无望后，按商店路径追回当月费用
+直接按 [02-payment-google-pay.md](./02-payment-google-pay.md) 第四节执行 **Google Play 退款** 或 **Apple `reportaproblem.apple.com` 自助 + `getsupport.apple.com` Live Chat 人工复议**。
+
+### Step 4 · 重开新号：本机「空间净尘」+ 外部身份换新
+
+> **Claude Code 设备 ID 真相**：它**不读取**主板序列号或网卡 MAC 地址；所谓设备标识是首次启动时本地配置生成的随机字符串 + 本地目录会话 + 系统钥匙串凭据（`账号 ID + 设备 ID + Session ID` 三元组联合分析）。
+
+#### A. 本机 4 大残留面彻底净化（严禁用登录中的 Claude Code 清自己！）
+首选 **Claude Shield 内置「空间净尘（Space Purify）」**（v5.0.6+ 执行前弹出二次确认防误触，6 工序崩溃安全事务 + 二次复检，**自动无损保鲜 `CLAUDE.md`、`skills/`、`commands/`、`agents/`**）；清理前后可用 `python3 scripts/claude_doctor.py env-audit` 只读验真：
+1. **浏览器层**：销毁旧隔离容器 Cookie / `localStorage` / `cf_clearance`（Aegis 自动轮换全新 UUID 容器；AdsPower 须删除旧窗口重建）。
+2. **Claude Desktop 层**：清理 `~/Library/Application Support/Claude/`（Windows `%APPDATA%\Claude`）与缓存/偏好。
+3. **Claude Code CLI 层**：清除 `~/.claude.json` 内 `userID`、`oauthAccount`、`cachedStatsigGates`、`firstStartTime` 等身份锚点，**保鲜 `CLAUDE.md`/`skills/`/`commands/`/`agents/`**；核查 `~/.zshrc` 等 Shell 配置中旧 `ANTHROPIC_API_KEY` / `CLAUDE_CODE_OAUTH_TOKEN`。
+4. **系统钥匙串层（最易遗漏！）**：macOS 钥匙串 **`Claude Code-credentials`** 与 **`Claude Safe Storage`** 必须一并清理（只删 `~/.claude` 不清钥匙串会直接把旧 OAuth 读回串号！）。
+5. **新号首登禁令**：换新号后**绝不要执行 `claude --resume`** 恢复旧号会话，直接开启全新会话！
+
+#### B. 外部 4 项换新对照表
+
+| 外部维度 | 决策标准 |
+| :--- | :--- |
+| **注册邮箱 & 隔离窗口** | **必须全新**：换从未关联过被封号的干净老邮箱或新注册 Proton/Tuta + 全新隔离容器。 |
+| **支付商店账号（Apple ID / Google 账号）** | **必须全新**：旧号绑定过的美区 Apple ID / Google 账号已被 1 对 1 关联标记，复用必连坐（同一台 iPhone 设备本身通常不标记）。 |
+| **验证手机号（如触发）** | **必须全新**：合规支持地区的实体 SIM / eSIM，绝不复用旧号或接码段。 |
+| **出口 IP** | **先用 `claude_doctor.py ip-audit` 实测并复盘封号根因**：若因脏 IP/同 IP 多次封号/注册即弹 KYC，**必须换全新干净双 ISP IP**；若明确因操作失误（如忘开代理/反代）且原独享双 ISP 实测仍为 S/A 级、新号点注册链接未弹手机/KYC，可按风险承受度谨慎评估，**稳妥起见仍以全新干净出口为上策**。 |

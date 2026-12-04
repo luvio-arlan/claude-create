@@ -12,7 +12,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parent.parent / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-from doctor_lib.env_audit import scan_banned_account_traces
+from doctor_lib.env_audit import has_tailscale_dns, scan_banned_account_traces
 from doctor_lib.mobile_rules import SUPPORTED_CLIENTS, generate_mobile_config
 from doctor_lib.readiness import build_install_blueprint, evaluate_readiness
 
@@ -66,6 +66,37 @@ class ReadinessAndMobileTests(unittest.TestCase):
         self.assertEqual(risky["level"]["grade"], "F")
         self.assertGreaterEqual(risky["critical_count"], 5)
 
+        # Proton + US App Store gift card + Clearpath Route B decoupled evaluates cleanly.
+        alt_clean = evaluate_readiness(
+            {
+                "email_type": "proton",
+                "account_age_months": 18,
+                "has_purchase_history": True,
+                "regular_username": True,
+                "phone_type": "overseas_real",
+                "payment_method": "apple_iap_giftcard",
+                "ip_type": "route_b_decoupled",
+                "work_env": "claude_shield",
+            }
+        )
+        self.assertEqual(alt_clean["level"]["grade"], "S")
+        self.assertEqual(alt_clean["critical_count"], 0)
+
+        # Broadcast IP used directly without Route B exit caps readiness <= 45.
+        broadcast = evaluate_readiness(
+            {
+                "email_type": "gmail",
+                "account_age_months": 24,
+                "has_purchase_history": True,
+                "phone_type": "overseas_real",
+                "payment_method": "google_pay_physical",
+                "ip_type": "broadcast_ip_direct",
+                "work_env": "claude_shield",
+            }
+        )
+        self.assertLessEqual(broadcast["readiness_score"], 45)
+        self.assertEqual(broadcast["limiting_bottleneck"]["pillar"], "network")
+
     def test_mobile_config_all_clients_and_error_handling(self) -> None:
         res = generate_mobile_config(client="all", proxy_group="US_ISP")
         self.assertTrue(res["ok"])
@@ -73,8 +104,22 @@ class ReadinessAndMobileTests(unittest.TestCase):
             self.assertIn(c, res["configs"])
             text = res["configs"][c]
             self.assertIn("claude.ai", text)
+            self.assertIn("claudemcpclient.com", text)
             self.assertIn("US_ISP", text)
             self.assertIn("ipv6" if c != "singbox" else "ipv4_only", text)
+
+        flclash = res["configs"]["flclash"]
+        self.assertIn("xn--ngstr-lra8j.com", flclash)
+        self.assertLess(
+            flclash.index("GEOSITE,geolocation-!cn,US_ISP"),
+            flclash.index("GEOSITE,CN,DIRECT"),
+        )
+        self.assertIn("始终开启", res["configs"]["shadowrocket"])
+        self.assertIn("睡眠时断开", res["configs"]["shadowrocket"])
+        checklist_blob = json.dumps(res["mobile_checklist"], ensure_ascii=False)
+        self.assertIn("始终开启", checklist_blob)
+        self.assertIn("睡眠时断开", checklist_blob)
+        self.assertIn("+86", checklist_blob)
 
         bad = generate_mobile_config(client="nonexistent")
         self.assertFalse(bad["ok"])
@@ -103,7 +148,19 @@ class ReadinessAndMobileTests(unittest.TestCase):
             bp = build_install_blueprint(target)
             self.assertTrue(bp["ok"])
             self.assertIn("claude_shield", bp["ecosystem"])
-            self.assertIn("native_isp_vps", bp["ecosystem"])
+            self.assertIn("clearpath", bp["ecosystem"])
+            self.assertEqual(
+                bp["ecosystem"]["clearpath"]["repo"],
+                "https://github.com/luvio-arlan/clearpath",
+            )
+            mobile_assets = bp["ecosystem"]["claude_shield"]["mobile_assets"]
+            self.assertTrue(mobile_assets["android_apk"].endswith("Claude-Shield-Android.apk"))
+            self.assertTrue(mobile_assets["ios_unsigned_ipa"].endswith("Claude-Shield-iOS-unsigned.ipa"))
+
+    def test_tailscale_magicdns_detection(self) -> None:
+        self.assertTrue(has_tailscale_dns("nameserver 100.100.100.100\nnameserver 1.1.1.1\n"))
+        self.assertFalse(has_tailscale_dns("# nameserver 100.100.100.100\nnameserver 1.1.1.1\n"))
+        self.assertFalse(has_tailscale_dns("nameserver 223.5.5.5\n"))
 
 
 if __name__ == "__main__":
