@@ -285,10 +285,10 @@ def evaluate_readiness(profile: Dict[str, Any]) -> Dict[str, Any]:
             "environment",
             "warn",
             "仅覆盖网页端指纹浏览器（未保护桌面端与 CLI）",
-            "AdsPower 可隔离网页端，但无法守护 Claude Desktop 与 Claude Code CLI，也无法防休眠唤醒裸连。",
+            "指纹浏览器（如 AdsPower）只隔离网页端，无法守护 Claude Desktop 与 Claude Code CLI，也无法防休眠唤醒裸连；若在 macOS/Windows 上改用 Claude Shield v5.0，其内置 Aegis 已直接替代指纹浏览器且三端闭环，无需叠加安装。",
             8,
             ref="references/04-work-environment.md",
-            action="如需同时安全使用 Claude Desktop 与 Claude Code CLI，升级为 Claude Shield 统一守护三端",
+            action="macOS/Windows 建议直接切换为 Claude Shield v5.0（内置 Aegis，无需再叠指纹浏览器）；Linux 走备选路线时须关闭 Canvas/WebGL/Audio 假噪音",
         )
 
     # --- Pillar 6: Habits & Absolute Red Lines ---
@@ -411,9 +411,10 @@ def build_install_blueprint(target_os: str = "macos") -> Dict[str, Any]:
                 "steps": shield_steps,
             },
             "alternatives": {
-                "remote_vps_ssh": "路线 1（海外 VPS + Remote SSH + tmux）：适合需要离线挂机与多端终端接入，注意避开脏机房 IP 并做好 SSH 密钥隔离。",
-                "claude_cage": "路线 2（本地虚拟机，代表项目 Claude Cage）：适合极度追求内核级 VM 隔离的用户，需承担较高内存/续航开销。",
-                "claude_shield": "路线 3（首选推荐 · 本地原生套件 Claude Shield）：零虚拟机内存损耗，100% 原生速度同时守护网页端 + Desktop + Claude Code CLI。",
+                "claude_shield": "路线 A（macOS / Windows 首选）：Claude Shield v5.0（内置 Aegis 专属浏览器，直接替代指纹浏览器，零虚拟机损耗同时守护网页 + Desktop + CLI，无需改宿主机系统时区）。",
+                "manual_fingerprint_browser": "路线 B（备选 · 仅 Linux 或不装 Claude Shield 时）：手工 Clash 国内白名单 + 断网防火墙 + 指纹浏览器（关闭 Canvas/WebGL/Audio 假噪音）+ 系统时区改 Asia/Taipei；已装 Claude Shield 时严禁叠加！",
+                "remote_vps_ssh": "路线 C（海外 VPS + Remote SSH + tmux）：适合纯云端 CLI 离线挂机，注意避开脏机房 IP。",
+                "claude_cage": "路线 D（本地虚拟机，代表项目 Claude Cage）：适合强 VM 隔离偏好者，需承担较高内存/续航开销。",
             },
         },
     }

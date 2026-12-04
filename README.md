@@ -31,7 +31,7 @@
         │
   [第 2 关] 出口过关 ──▶ S/A 级放行；不达标 → 澄径 Clearpath 路线 A（单机双 ISP）/ 路线 B（CN2 GIA + 双 ISP 落地）
         │
-  [第 3 关] 装防封盾 ──▶ 三路线对比 → 首选 SHA-256 校验一键代装 Claude Shield v5.0（0ms 闸门 + 近实时出口告警 + pf/WFP）
+  [第 3 关] 装防封盾 ──▶ 选定一条隔离路线 → 首选 SHA-256 代装 Claude Shield v5.0（内置 Aegis，无需指纹浏览器）
         │
   [第 4 关] 手机封堵 ──▶ 一键生成 5 客户端防漏规则 + 关私人 DNS/IPv6 + 小火箭常驻 + 移动伴侣 / 扫码体检
         │
@@ -128,7 +128,7 @@ python3 scripts/claude_doctor.py readiness --email-type gmail --account-age-mont
 | [references/01-account-and-identity.md](./references/01-account-and-identity.md) | 底层防封第一性原理、老号 vs Proton/Tuta 邮箱梯队、手填邮箱注册与 Persona KYC 分流 | 新号注册 / 弹 KYC |
 | [references/02-payment-google-pay.md](./references/02-payment-google-pay.md) | **双支付优选**（有卡 Google Pay + 安卓拔 SIM 红线 vs 无卡美区 App Store 礼品卡）、首日 `$20` Pro 阶梯升、苹果 72h 风控破解与双商店退款话术 | 订阅付款 / 退款 |
 | [references/03-network-and-vps.md](./references/03-network-and-vps.md) | 4 源 IP 验真、澄径 Clearpath **路线 A / 路线 B**（含 Hysteria 2 Brutal 精准边界）、三网回程与广播 IP 防坑、独享 IP 科学养护 | 选机自建 / IP 养护 |
-| [references/04-work-environment.md](./references/04-work-environment.md) | 三路线隔离对比、**Claude Shield v5.0** 核心防线、AdsPower 无假噪音纠偏参数、桌面「国内白名单以外全走海外」规则、Tailscale 与公司网排坑 | 本地防漏 / 企业网 |
+| [references/04-work-environment.md](./references/04-work-environment.md) | 隔离路线单选决策、**Claude Shield v5.0（内置 Aegis，无需指纹浏览器）**、未装套件时的手工防漏/指纹浏览器备选、桌面防漏规则、Tailscale 与公司网排坑 | 本地防漏 / 企业网 |
 | [references/05-mobile-leak-defense.md](./references/05-mobile-leak-defense.md) | **Claude Shield v5.0 手机伴侣**（Android/iOS）、全局 vs 远程 DNS 原理、5 大隐蔽漏点（含小火箭常驻与安卓 SIM/Play 修复）与扫码验收 | 手机防泄露 / 体检 |
 | [references/06-maintenance-and-redlines.md](./references/06-maintenance-and-redlines.md) | 黄金养号、原生 **`claude setup-token` 多号安全切换**、八大绝对红线（含反蒸馏与逆向）及封号「停续费 → 申诉 → 退款 → 净尘禁 `--resume`」SOP | 长期稳用 / 封号止损 |
 | [AGENTS.md](./AGENTS.md) | 代码库架构地图、不可违背静态不变量与单一阻塞门禁 | 仓库开发 / 贡献 |

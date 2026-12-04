@@ -33,9 +33,9 @@
 - **1 对 1 绑定清洁**：1 个 Google Play / 美区 Apple ID 同一时间严格只能绑定 **1 份生效中的 Claude 订阅**（详见 [02-payment-google-pay.md](./02-payment-google-pay.md)）。
 
 ### 2. 无干净老号时的稳妥备选：Proton Mail / Tuta 实操
-若无多余干净 Gmail/Outlook 老号（**切忌当天现注新 Gmail 立即注册 Claude**），可在隔离浏览器（首选 Claude Shield Aegis）中注册免费版 **Proton Mail**（`proton.me/mail`；抽风时换同级加密邮箱 **Tuta** `tuta.com`）：
-1. **绑恢复邮箱不裸点**：在 Proton 后台绑定恢复邮箱后，验证信发到日常邮箱时**切忌在日常浏览器直接左键点按钮**；务必在 `Verify email` 上**右键「复制链接地址」**，粘回隔离浏览器打开。
-2. **原生拦截邮件追踪像素**：Anthropic 验证信内含 `Sendgrid` / `mail.anthropic.com` 追踪像素（打开瞬间读取 IP）；Proton 默认自动拦截追踪器，配合固定海外隔离浏览器即双保险。
+若无多余干净 Gmail/Outlook 老号（**切忌当天现注新 Gmail 立即注册 Claude**），可直接在 **Claude Shield 内置的 Aegis 浏览器**（已装 Claude Shield 无需指纹浏览器；仅未装套件的备选路线用独立指纹浏览器）中注册免费版 **Proton Mail**（`proton.me/mail`；抽风时换同级加密邮箱 **Tuta** `tuta.com`）：
+1. **绑恢复邮箱不裸点**：在 Proton 后台绑定恢复邮箱后，验证信发到日常邮箱时**切忌在日常浏览器直接左键点按钮**；务必在 `Verify email` 上**右键「复制链接地址」**，粘回 **Aegis**（或备选独立窗口）打开。
+2. **原生拦截邮件追踪像素**：Anthropic 验证信内含 `Sendgrid` / `mail.anthropic.com` 追踪像素（打开瞬间读取 IP）；Proton 默认自动拦截追踪器，配合 **Aegis** 固定海外出口即双保险。
 
 ---
 
@@ -43,15 +43,15 @@
 
 > **前置提醒**：已有稳定使用数月的付费老号请勿乱换原有注册 IP 与环境，直接补齐防漏网络（[04-work-environment.md](./04-work-environment.md)）即可；免费脏号/新开号请走干净环境全新起号。
 
-1. **在固定海外隔离浏览器打开 `https://claude.ai`**：首选 **Claude Shield Aegis**（零 JS 注入、引擎层锁定出口时区与 `en-US`）；无桌面套件时用修正参数后的独立隔离浏览器。
+1. **在 Aegis 打开 `https://claude.ai`**（已装 Claude Shield 时**直接用内置 Aegis，无需再装任何指纹浏览器**——它原生零 JS 注入、引擎层锁定出口时区与 `en-US`、挂在 0ms 断线闸门后；仅未装 Claude Shield 的备选路线才在独立指纹浏览器中操作）。
 2. **手填邮箱，严禁盲点第三方快捷登录**：
-   - **不要直接点 `Continue with Google` / `Continue with Apple`**——在全新隔离窗口 + 陌生海外 IP 下调用 OAuth 快捷登录，极易瞬间触发谷歌/苹果自身的异地风控逼你验证 `+86` 手机号。
-   - **标准动作**：无论 Gmail / Outlook / Proton，均在下方输入框**手填邮箱地址** → 点 `Continue with email` → 在同一隔离浏览器收信点 `Sign in`（链接 10 分钟有效）。
+   - **不要直接点 `Continue with Google` / `Continue with Apple`**——在全新浏览器容器 + 陌生海外 IP 下调用 OAuth 快捷登录，极易瞬间触发谷歌/苹果自身的异地风控逼你验证 `+86` 手机号。
+   - **标准动作**：无论 Gmail / Outlook / Proton，均在下方输入框**手填邮箱地址** → 点 `Continue with email` → 在同一个 **Aegis**（或备选窗口）收信点 `Sign in`（链接 10 分钟有效）。
 3. **用注册响应直接验真 IP 质量**：
-   - 点完登录链接若立刻弹出**手机号验证 / KYC 身份核验 / `Account on hold`**，说明该出口 IP 已被前人污染——**切勿硬拿手机号去验**，直接换干净 IP + 全新隔离环境 + 新邮箱重来。
+   - 点完登录链接若立刻弹出**手机号验证 / KYC 身份核验 / `Account on hold`**，说明该出口 IP 已被前人污染——**切勿硬拿手机号去验**，直接换干净 IP + 新身份空间/新容器 + 新邮箱重来。
    - 顺利进入协议页勾选 `Create account` 即说明初始环境过关。
 4. **隐私与冷启动**：在 `Before your first chat` 页面关闭 `Help improve our AI models`；进入 Free 免费版先像真实用户一样自然聊几轮，不要第一分钟就急着点升级顶配。
-5. **手机端登录验证码细节**：后续若需在手机 App 登录，用电脑隔离浏览器点邮箱 `Sign in` 获取 6 位验证码填回手机——**切勿误点页面下方小字 `Sign in here instead`**（一点即切成电脑登录导致手机失败）。
+5. **手机端登录验证码细节**：后续若需在手机 App 登录，用电脑 **Aegis**（或备选窗口）点邮箱 `Sign in` 获取 6 位验证码填回手机——**切勿误点页面下方小字 `Sign in here instead`**（一点即切成电脑登录导致手机失败）。
 
 ---
 

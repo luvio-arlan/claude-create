@@ -1,8 +1,9 @@
 # Pillar 5 · 工作环境隔离、Claude Shield v5.0 与桌面代理防漏大全
 
-> **AI Agent 速读导引（SSOT · 本地防泄露套件、浏览器指纹参数、桌面代理规则与企业网排坑）**
-> - **唯一职责**：三大工作环境隔离路线对比、**Claude Shield v5.0** 核心能力与安装、AdsPower 100% 真实度纠偏参数、桌面「国内白名单以外全走海外 + 零 DIRECT 回落」防漏规则、Tailscale/公司网/CC-Switch 排坑。
-> - **分工边界**：手机端防泄露见 [05-mobile-leak-defense.md](./05-mobile-leak-defense.md)；多号 `setup-token` 切换与封号净尘重开见 [06-maintenance-and-redlines.md](./06-maintenance-and-redlines.md)。
+> **AI Agent 速读导引（SSOT · 隔离路线单选决策、Claude Shield v5.0 / Aegis 与备选路线）**
+> - **唯一职责**：给出互斥隔离路线的清晰单选决策、**主推路线（Claude Shield v5.0 + 内置 Aegis，无需指纹浏览器）**、**备选路线（仅未装套件时的手工防漏 + 指纹浏览器纠偏参数 + 台北/新加坡时区）**，以及桌面代理防漏规则与企业网排坑。
+> - **路线互斥铁律**：**装了 Claude Shield（内置 Aegis）就完全不需要指纹浏览器（AdsPower 等），也不要改宿主机系统时区**——两条路线二选一，严禁混搭叠加让用户白折腾！
+> - **分工边界**：手机端防泄露见 [05-mobile-leak-defense.md](./05-mobile-leak-defense.md)；多号切换与封号净尘重开见 [06-maintenance-and-redlines.md](./06-maintenance-and-redlines.md)。
 
 ---
 
@@ -16,14 +17,28 @@
 
 ---
 
-## 二、三大工作环境隔离路线深度对比
+## 二、工作环境隔离路线对比（四选一互斥，绝不混搭叠加）
 
-| 维度 | 路线 1 · 海外 VPS + Remote SSH + `tmux` | 路线 2 · 本地虚拟机（如 `Claude Cage` / Lima VM） | 路线 3 · 本地原生零损耗套件（**`Claude Shield v5.0`**） ⭐首选 |
-| :--- | :--- | :--- | :--- |
-| **覆盖范围** | 仅限终端 CLI，无本地网页与 Desktop | CLI + VM 内浏览器（本地 GUI 弱） | **macOS · Windows · Android · iOS 四端**（网页 Aegis + Desktop + CLI + 手机伴侣/扫码体检） |
-| **本机开销** | 本地近零开销（依赖远端算力） | 较高（常驻 VM 吃 2–4GB+ 内存与续航） | **零虚拟机损耗**，100% 原生速度，窗口遮挡后台自动降频 |
-| **防漏与自愈** | 脱离本地网络；但多数云 VPS 为机房 IP | 强命名空间隔离，VM 内 TUN 配置门槛高 | **Rust 0ms 断线闸门 + 近实时出口告警与先冻后验 + 内核 `pf`/`WFP` 防泄露** |
-| **适合人群** | 需要合盖/手机离线长跑 `tmux` 的纯云端极客 | 愿承担内存与配置成本的强 VM 隔离偏好者 | **95% 开发者首选**：5 步向导 30 秒部署，三端统一防护且随时一键无损卸载 |
+> [!IMPORTANT]
+> **给新手和 AI Agent 的选路铁律**：下面 4 条路线是**替代关系**，不是叠加关系！
+> - **macOS / Windows 用户直接走路线 A（Claude Shield v5.0 + 内置 Aegis）就够了**——**完全不需要再装 AdsPower 等指纹浏览器，也不需要改电脑系统时区或手写防火墙脚本**！
+> - **只有 Linux 用户、或明确不愿装 Claude Shield 的用户**，才从路线 B / C / D 中单选一条。
+
+| 路线 | 代表方案 | 覆盖范围 | 核心优势 | 局限与定位 |
+| :--- | :--- | :--- | :--- | :--- |
+| **路线 A · 原生全栈套件（⭐ macOS / Windows 首选）** | **`Claude Shield v5.0`（内置 `Aegis` 浏览器）** | **网页（Aegis）+ Desktop + CLI + 手机伴侣/扫码体检** | **免费开源、零虚拟机损耗、直接替代指纹浏览器**；0ms 断线闸门 + 近实时出口告警 + `pf`/`WFP` 防泄露 + 引擎层无感锁时区/语言 + 空间净尘 | 暂不支持 Linux 桌面；**95% 个人与专业开发者一步到位首选** |
+| **路线 B · 纯手工 DIY + 指纹浏览器（备选）** | **手动 Clash 防火墙 + `AdsPower` 等指纹浏览器 + 改台北/新加坡时区** | 网页端（指纹浏览器）+ 手工代理兜底 CLI | 适合 **Linux** 或坚持手工控制每一条规则/已有商业指纹浏览器工作流的用户 | 指纹浏览器**管不了 Desktop/CLI 也挡不住休眠裸连**；需自行维护防火墙、无假噪音参数与系统时区；**已选路线 A 时严禁叠加！** |
+| **路线 C · 海外云端终端** | **海外 VPS + Remote SSH + `tmux`** | 仅限远端 CLI | 脱离本地网络、合盖/手机均可长跑 `tmux` | 多数云 VPS 为机房 IP，无本地 GUI/网页端防护 |
+| **路线 D · 本地虚拟机** | **`Claude Cage` / Lima VM** | CLI + VM 内浏览器 | 内核级命名空间/VM 强隔离 | 常驻吃 2–4GB+ 内存与续航，VM 内 TUN 配置门槛高 |
+
+### 为什么有了 Aegis 就完全不需要指纹浏览器？（一图看懂区别）
+
+| 维度 | **Aegis（Claude Shield 内置）** | 第三方指纹浏览器（AdsPower 等） |
+| :--- | :--- | :--- |
+| **多账号容器隔离** | 每个身份空间独立物理容器（WebKit / WebView2），Cookie / Storage / `cf_clearance` 零串号 | 独立环境窗口隔离网页 Cookie / Storage |
+| **防检测原理** | **引擎层原生锁定出口时区与 `en-US` + 零 JS 注入魔改**（保留 100% 真实硬件渲染特征，开箱免调参） | 需手动关闭 Canvas/WebGL/Audio 假噪音才不被识破，配错反触发 Cloudflare 高级盾 |
+| **断网/休眠保护** | **直挂 Rust 0ms 断线闸门 + 内核 `pf`/`WFP` 防泄露**，断网/漂移毫秒级 TCP RST 绝不裸连 | 仅依赖代理配置本身，无法守护宿主机休眠唤醒、Claude Desktop 与 Claude Code CLI |
+| **成本与复杂度** | **免费开源、随 Claude Shield 一键同步安装、零维护** | 商业软件多号常需付费套餐，且与系统代理/终端割裂 |
 
 ---
 
@@ -58,9 +73,13 @@ claude-shield uninstall --remove-app
 
 ---
 
-## 四、备选方案：无 Claude Shield 时的指纹浏览器与系统时区纠偏
+## 四、备选路线 B（仅未装 Claude Shield 时阅读）：手工防漏 + 指纹浏览器纠偏
 
-若处于 Linux 或特殊场景需使用 **AdsPower** 等指纹浏览器隔离纯网页端，**务必避开「全开假噪音」的反效果坑**！
+> [!NOTE]
+> **如果你已经安装了上面的 Claude Shield v5.0（内置 Aegis），请直接跳过整个第四节！**
+> 你的网页注册、收信、查额度与申诉全部在 **Aegis** 中完成即可，无需指纹浏览器，也无需改动电脑系统时区。本节仅供 **Linux 用户** 或 **明确选择路线 B 手工组合** 的用户参考。
+
+若走路线 B 使用 **AdsPower** 等指纹浏览器隔离网页端，**务必避开「全开假噪音」的反效果坑**！
 
 > [!WARNING]
 > **实战纠偏（切勿照抄旧教程全开 Canvas/WebGL/Audio 噪音！）**：

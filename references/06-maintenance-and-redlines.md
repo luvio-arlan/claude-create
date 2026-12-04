@@ -19,12 +19,14 @@
 
 ---
 
-## 二、单机多号安全切换：原生 `claude setup-token`（严禁反代池！）
+## 二、单机多号安全切换（区分已装 Claude Shield vs 备选路线）
 
-若手里有 2–3 个正经订阅号需要轮换跑 Claude Code，**最安全且官方原生的方案是 `claude setup-token` 长效 Token 直连切换**（绝非本地反代）：
+> **选法不混搭**：
+> - **已装 Claude Shield v5.0**：长期双号最稳方案是直接创建 **多个独立身份空间**（每个空间物理隔离独立 Aegis 容器 + 独立 Desktop 目录 + 独立 `CLAUDE_CONFIG_DIR` + 独立出口 IP，一键原子切换）。
+> - **终端 CLI 轻量轮换（2–3 个正经订阅号）**：无论是 Claude Shield 还是未装套件的备选路线，若只需在终端快速轮换跑 Claude Code，官方原生最安全方案是 **`claude setup-token` 长效 Token 直连切换**（绝非本地反代）：
 
-### 1. 签发与配置步骤
-1. **分别在各号独立隔离浏览器授权**：终端执行 `claude setup-token` → 把生成的授权链接粘入对应账号的 **Aegis / 隔离浏览器**点 `Authorize` → 将授权码粘回终端获得 1 年期长效 Token（前缀 `sk-ant-oat01-`）。
+### 1. `claude setup-token` 签发与配置步骤
+1. **在各号独立容器内授权**：终端执行 `claude setup-token` → 把授权链接粘入对应账号的 **Aegis（Claude Shield 对应空间；未装套件的备选路线用独立指纹浏览器窗口）** 点 `Authorize` → 授权码粘回终端获得 1 年期长效 Token（前缀 `sk-ant-oat01-`）。
 2. **写入 `~/.claude/settings.json`（修 1M 长上下文报错）**：
    - `setup-token` 仅具备纯推理权限、不含读取账号资料（`user:profile`）权限，若只填 Token，切换 1M 长上下文模型时本地会因读不到订阅档位报 `not available`。
    - **正确写法**：备用 Token 放在 JSON **最外层**（严禁放进 `env` 暴露给子进程），`env` 内同步补齐 `CLAUDE_CODE_SUBSCRIPTION_TYPE`（`pro` 或 `max`）与 `CLAUDE_CODE_RATE_LIMIT_TIER`（Max 20x/Ultra 填 `default_claude_max_20x`）：
@@ -42,7 +44,7 @@
 3. **切换与查额度 3 个细节**：
    - **改完配置必须重开终端**（已有会话只在启动时读一次配置）；切完敲 `/status` 显示旧缓存邮箱属正常，实际请求已走新 Token。
    - **原生可视化切换**：可使用开源 `CC Switch` 建官方直连档切换（本质只改写本地 `settings.json`，不拦截请求）；**务必区分**——严禁启用其第三方反代网关模式或 `Claude-3p` 混用！
-   - **查实时额度**：因 `setup-token` 无 `user:profile` 权限，终端 `/usage` 与第三方查额度插件会报 `403`；直接切到对应账号的隔离浏览器看 `https://claude.ai/settings/usage` 最准且零多余探测。
+   - **查实时额度**：因 `setup-token` 无 `user:profile` 权限，终端 `/usage` 与第三方查额度插件会报 `403`；直接切到对应账号的 **Aegis**（或备选路线对应的指纹窗口）看 `https://claude.ai/settings/usage` 最准且零多余探测。
    - **严禁使用 CLIProxyAPI（CPA）/ EasyCLIProxyAPI / sub2api**：此类工具在本地起反代服务伪造请求头与模拟 TLS 握手，不仅官方明令禁止，客户端一升级特征失配即封。
 
 ---
@@ -69,8 +71,8 @@
 ### Step 1 · 第 1 分钟先关应用商店自动续费（防下月扣冤枉钱）
 Claude 封号**不会**帮你关闭 Google Play / Apple App Store 的自动续费！立刻进入商店订阅管理取消 Claude 自动续费。
 
-### Step 2 · 若属误封（非反代/逆向铁证），在原隔离环境提交 1 次去 AI 味申诉
-- **必须遵守 3 点**：① 在**原注册隔离浏览器 + 原固定海外出口 IP** 打开申诉表单（`claude.ai/restricted` 或邮件 Appeal 链，严禁国内裸连）；② 问题分类选 **`Other`**；③ **去除刻板 AI 公文味**，简明诚恳提交 **1 次** 后静等 24–48h（收到 `Your account has been reinstated` 即解封）。
+### Step 2 · 若属误封（非反代/逆向铁证），在原固定环境提交 1 次去 AI 味申诉
+- **必须遵守 3 点**：① 在**原注册使用的 Aegis 空间（或备选路线原指纹窗口）+ 原固定海外出口 IP** 打开申诉表单（`claude.ai/restricted` 或邮件 Appeal 链，严禁国内裸连）；② 问题分类选 **`Other`**；③ **去除刻板 AI 公文味**，简明诚恳提交 **1 次** 后静等 24–48h（收到 `Your account has been reinstated` 即解封）。
 - **可复用英文申诉模板（按实微调，勿生硬照搬）**：
 ```text
 Hi Anthropic Support Team,
@@ -91,7 +93,7 @@ Getting locked out right after paying is really frustrating. Could a human revie
 
 #### A. 本机 4 大残留面彻底净化（严禁用登录中的 Claude Code 清自己！）
 首选 **Claude Shield 内置「空间净尘（Space Purify）」**（v5.0.6+ 执行前弹出二次确认防误触，6 工序崩溃安全事务 + 二次复检，**自动无损保鲜 `CLAUDE.md`、`skills/`、`commands/`、`agents/`**）；清理前后可用 `python3 scripts/claude_doctor.py env-audit` 只读验真：
-1. **浏览器层**：销毁旧隔离容器 Cookie / `localStorage` / `cf_clearance`（Aegis 自动轮换全新 UUID 容器；AdsPower 须删除旧窗口重建）。
+1. **浏览器层**：彻底销毁旧容器 Cookie / `localStorage` / `cf_clearance`（**路线 A 的 Aegis 会自动轮换全新 UUID 容器并静默销毁旧数据**；仅路线 B 使用指纹浏览器时需删除旧窗口重建）。
 2. **Claude Desktop 层**：清理 `~/Library/Application Support/Claude/`（Windows `%APPDATA%\Claude`）与缓存/偏好。
 3. **Claude Code CLI 层**：清除 `~/.claude.json` 内 `userID`、`oauthAccount`、`cachedStatsigGates`、`firstStartTime` 等身份锚点，**保鲜 `CLAUDE.md`/`skills/`/`commands/`/`agents/`**；核查 `~/.zshrc` 等 Shell 配置中旧 `ANTHROPIC_API_KEY` / `CLAUDE_CODE_OAUTH_TOKEN`。
 4. **系统钥匙串层（最易遗漏！）**：macOS 钥匙串 **`Claude Code-credentials`** 与 **`Claude Safe Storage`** 必须一并清理（只删 `~/.claude` 不清钥匙串会直接把旧 OAuth 读回串号！）。

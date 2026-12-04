@@ -66,7 +66,7 @@
 > **没有苹果设备怎么办？** 如主力用安卓且无海外卡、又不想折腾拔卡与风控，可按需在二手平台备一台低价 **iPhone Xs** 作专用订阅机（Claude iOS 最低要求 **iOS 18**，iPhone Xs 是可升 iOS 18 最便宜的机型）。
 
 ### 1. 准备免税州美区 Apple ID 与防连坐铁律
-- **选不出付款方式「无（None）」**：先在电脑隔离浏览器访问 `https://account.apple.com` 注册美区 Apple ID，再在手机 App Store 下载任意免费应用触发补全账单即可选 `None`。
+- **选不出付款方式「无（None）」**：先在 **Aegis**（或备选隔离浏览器）访问 `https://account.apple.com` 注册美区 Apple ID，再在手机 App Store 下载任意免费应用触发补全账单即可选 `None`。
 - **免税州地址**：账单填俄勒冈（`OR`，区号 `503`/`971`）等免税州，避免 `$20` Pro 被额外扣州税导致 `$20` 礼品卡余额不足。
 - **防锁机安全红线**：若购买现成美区 Apple ID，未把绑定手机、密码、密保 100% 改成自己可控资料前，**只登 App Store，严禁登录系统设置里的 iCloud**！
 - **1 对 1 强绑定红线**：**1 个美区 Apple ID 严格绑定 1 个 Claude 账号**。旧 Claude 号被封或弹 KYC 弃号后，**必须换全新美区 Apple ID**（同一台 iPhone 硬件本身通常不被标记）。
@@ -85,7 +85,7 @@
 
 - **方案 A（仅限 100% 自己一手可控的美区号）**：风控弹窗点击「继续」实际提交审核的是**系统设置里的 iCloud 账号**而非 App Store 账号。仅在确认账号 100% 安全可控时，临时把系统 iCloud 切为该美区号 → 重新点购买 → 「继续 → 开始」提交简短英文说明（个人自用账号无共享欺诈，请人工解除自动拦截）。
 - **方案 B（通用最稳 · 网页人工客服，切勿点手机弹窗「继续」）**：
-  1. 在电脑隔离浏览器打开 `https://getsupport.apple.com` → **App Store** → 左上角 **Subscriptions & Purchases** → **Unable to purchase** → 左下角 **Get more help** → **Live Chat**；
+  1. 在 **Aegis**（或备选隔离浏览器）打开 `https://getsupport.apple.com` → **App Store** → 左上角 **Subscriptions & Purchases** → **Unable to purchase** → 左下角 **Get more help** → **Live Chat**；
   2. 另开标签页登录 `https://account.apple.com`，滑到底部生成 **`Support PIN`**；
   3. 接通人工客服后分两步沟通：
      - **破冰说明**：`Hi! I topped up my Apple Gift Card balance to subscribe to the Claude app on my iPhone, but it keeps showing "Unable to Purchase". This is my personal Apple ID for daily work. Could you please help lift this purchase restriction? My Support PIN is: [<PIN>]`
@@ -109,7 +109,7 @@
   - 扣款 **48 小时内**：Play 商店 → 付款和订阅 → 预算和历史记录 → 该笔订单点 **申请退款（Request a refund）**；
   - 超过 **48 小时**：保留封号截图，在 Google Play 帮助中心以「服务已被提供商停用、无法继续使用」提交人工退款。
 - **Apple App Store 退款（两阶段）**：
-  1. **阶段 1 · 网页自助**（全新美区号首次通过率高）：在隔离浏览器打开 `https://reportaproblem.apple.com` 登录付款美区 Apple ID → `I'd like to...` 选 **Request a refund** → `Tell us more...` 选 **App didn't work as expected**（或 **I didn't mean to buy this**）→ 勾选当月 Claude 订单提交，等 24–48h 退回礼品卡余额。
+  1. **阶段 1 · 网页自助**（全新美区号首次通过率高）：在 **Aegis**（或备选隔离浏览器）打开 `https://reportaproblem.apple.com` 登录付款美区 Apple ID → `I'd like to...` 选 **Request a refund** → `Tell us more...` 选 **App didn't work as expected**（或 **I didn't mean to buy this**）→ 勾选当月 Claude 订单提交，等 24–48h 退回礼品卡余额。
   2. **阶段 2 · 机器拒退后找人工复议**：若显示 `Not eligible for a refund`，进 `https://getsupport.apple.com` → **App Store → Subscriptions & Purchases → Request a refund → Get more help → Live Chat**，附 `Support PIN` 发送：
      ```text
      Hi Apple Support, I subscribed to the Claude app ($<20 / 125 / 249.99>) via App Store, but right after payment the provider locked my account via an automated flag and I cannot use the service at all. My automated request on reportaproblem.apple.com was auto-declined. Could you please help escalate this for a manual refund back to my Apple Account balance? My Support PIN is: [<PIN>]. Thank you!
